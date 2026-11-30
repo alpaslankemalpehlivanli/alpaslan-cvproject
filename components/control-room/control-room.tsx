@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { asset, channelOf, CHANNELS, UI, type ChannelId, type Lang } from "@/data/room";
 import { ScreenOS } from "./screen-os";
-import { keyClick, slurp } from "./sounds";
+import { keyClick } from "./sounds";
 import s from "./room.module.css";
 
 /* ── what is on the wall ──────────────────────────────────────────── */
@@ -34,18 +34,13 @@ type Layout = {
   H: number;
   boxes: Record<string, Box>;
   shelves: Pos[];
-  pipe: Pos;
-  pipeV: Pos;
-  clock: Pos;
   desk: number;
   edge: number;
   glow: Pos;
   note: Pos;
   keyboard: { x: number; y: number; w: number };
-  mug: Pos;
   plate: Pos;
   sw: Pos;
-  tapes: Pos;
 };
 
 /** Wide screens: one long wall with a desk in front. */
@@ -66,18 +61,13 @@ const WIDE: Layout = {
     cam5: { x: 1420, y: 498, w: 168, h: 170 },
   },
   shelves: [{ top: 282, left: 20, width: 1560 }],
-  pipe: { top: 18, left: -400, width: 1780 },
-  pipeV: { left: 1300, top: -400, height: 470 },
-  clock: { left: 1452, top: -6 },
   desk: 668,
   edge: 222,
   glow: { left: 100, top: 672, width: 1400 },
-  note: { left: 300, top: 704, width: 210 },
-  keyboard: { x: 560, y: 724, w: 440 },
-  mug: { left: 1050, top: 690 },
-  plate: { left: 1150, top: 760 },
+  note: { left: 250, top: 704, width: 210 },
+  keyboard: { x: 580, y: 724, w: 440 },
+  plate: { left: 1100, top: 744 },
   sw: { left: 1478, top: 708 },
-  tapes: { left: 70, top: 748 },
 };
 
 /** Phones held upright: the monitors stacked on shelves, everything on one screen. */
@@ -102,18 +92,13 @@ const TALL: Layout = {
     { top: 616, left: 14, width: 872 },
     { top: 950, left: 14, width: 872 },
   ],
-  pipe: { top: 18, left: -400, width: 1100 },
-  pipeV: { left: 680, top: -400, height: 440 },
-  clock: { left: 760, top: 22 },
   desk: 1418,
   edge: 300,
   glow: { left: 0, top: 1422, width: 900 },
   note: { left: 26, top: 1452, width: 236 },
-  keyboard: { x: 286, y: 1476, w: 390 },
-  mug: { left: 734, top: 1448 },
-  plate: { left: 218, top: 1626 },
-  sw: { left: 722, top: 1636 },
-  tapes: { left: 34, top: 1640 },
+  keyboard: { x: 290, y: 1478, w: 400 },
+  plate: { left: 220, top: 1630 },
+  sw: { left: 724, top: 1480 },
 };
 
 const ORDER = CHANNELS.map((c) => c.id);
@@ -185,19 +170,6 @@ function Crt({ box, children, tape, big }: { box: Box; children: React.ReactNode
   );
 }
 
-function Clock({ pos }: { pos: Pos }) {
-  const now = useNow(15000);
-  const h = now ? (now.h % 12) * 30 + now.m * 0.5 : 300;
-  const mi = now ? now.m * 6 : 60;
-  return (
-    <div className={s.clock} style={at(pos)} aria-hidden="true">
-      {Array.from({ length: 12 }, (_, k) => <i key={k} style={{ transform: `rotate(${k * 30}deg)` }} />)}
-      <b className={s.hourHand} style={{ transform: `rotate(${h}deg)` }} />
-      <b className={s.minHand} style={{ transform: `rotate(${mi}deg)` }} />
-    </div>
-  );
-}
-
 /* keyboard keys, laid out once */
 const KEY_ROWS = [14, 14, 13, 12];
 const KEYS = KEY_ROWS.flatMap((n, r) => {
@@ -250,8 +222,6 @@ export function ControlRoom() {
   const [zap, setZap] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [keyDown, setKeyDown] = useState<string | null>(null);
-  const [sipping, setSipping] = useState(false);
-  const [mugTrip, setMugTrip] = useState<CSSProperties>({});
   const lastOpener = useRef<HTMLElement | null>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -347,21 +317,6 @@ export function ControlRoom() {
     setKeyDown(id);
     later(() => setKeyDown((k) => (k === id ? null : k)), 110);
   };
-  /** the mug comes up toward you, you drink, it goes back down */
-  const drink = (mug: HTMLElement) => {
-    if (sipping) return;
-    const r = mug.getBoundingClientRect();
-    const k = Math.min((view.vh * 0.55) / r.height, (view.vw * 0.5) / r.width);
-    // the mug lives on the scaled board, so the move is in board units
-    const dx = (view.vw / 2 - (r.left + r.width / 2)) / view.sc;
-    const dy = (view.vh * 0.56 - (r.top + r.height / 2)) / view.sc;
-    setMugTrip({ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, ["--k" as string]: k });
-    slurp();
-    setSipping(true);
-    // the animation's end puts the mug down; this is only a fallback (reduced motion, no animation)
-    later(() => setSipping(false), reduced ? 900 : 4000);
-  };
-
   /* keyboard: one listener, always calling the latest handler */
   const onKeyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
@@ -403,9 +358,6 @@ export function ControlRoom() {
         >
           {/* back wall */}
           <div className={s.wall} aria-hidden="true" />
-          <div className={s.pipe} style={at(L.pipe)} aria-hidden="true" />
-          <div className={s.pipeV} style={at(L.pipeV)} aria-hidden="true" />
-          <Clock pos={L.clock} />
           {L.shelves.map((p, i) => <div key={i} className={s.shelf} style={at(p)} aria-hidden="true" />)}
 
           {SCREENS.map((m, idx) => {
@@ -441,22 +393,11 @@ export function ControlRoom() {
           {/* desk */}
           <div className={s.desk} style={{ top: L.desk, ["--edge" as string]: `${L.edge}px` }} aria-hidden="true" />
           <div className={s.glow} style={at(L.glow)} aria-hidden="true" />
-          <div className={s.tapes} style={at(L.tapes)} aria-hidden="true"><i /><i /><i /></div>
           <div className={s.note} style={at(L.note)}>
             <p>{u.pick}</p>
             {!view.tall && <p className={s.noteSmall}>{u.keys}</p>}
           </div>
           <Keyboard {...L.keyboard} down={keyDown} onKey={pressKey} label={u.keyboard} />
-          <button
-            type="button"
-            className={`${s.mug} ${sipping ? s.sipping : ""}`}
-            style={{ ...at(L.mug), ...mugTrip }}
-            onClick={(e) => drink(e.currentTarget)}
-            onAnimationEnd={() => setSipping(false)}
-            aria-label={u.coffee}
-          >
-            <i />
-          </button>
           <div className={s.nameplate} style={at(L.plate)}>
             <h1>Alpaslan Kemal Pehlivanlı</h1>
             <p>{u.role}</p>
