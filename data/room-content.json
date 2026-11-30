@@ -289,8 +289,13 @@
         "tr": "Ankara, 05/2026'dan beri"
       },
       "hero": [
-        "ose-og.webp"
+        "ose-og.webp",
+        "ose-talk-1.webp",
+        "ose-talk-2.webp",
+        "ose-event.webp",
+        "ose-gist.webp"
       ],
+      "fit": true,
       "body": {
         "en": "OSE brings **every public game industry event in Türkiye** into one place. I lead **business development** and run **product for the OSE App**, which launched after I joined.",
         "tr": "OSE, **Türkiye'deki tüm halka açık oyun sektörü etkinliklerini** tek adreste topluyor. **İş geliştirmeyi** yürütüyorum ve ben katıldıktan sonra çıkan **OSE App'in ürün tarafını** yönetiyorum."
@@ -333,6 +338,13 @@
         [
           "OSE App",
           "https://app.oyunsektoruetkinlikleri.com/"
+        ],
+        [
+          {
+            "en": "My interviews on YouTube",
+            "tr": "YouTube'daki röportajlarım"
+          },
+          "https://www.youtube.com/@OSE-OyunSektoruEtkinlikleri"
         ]
       ]
     },
