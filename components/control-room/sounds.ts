@@ -57,48 +57,61 @@ export function keyClick() {
   body.stop(t + 0.07);
 }
 
-/** A sip of coffee: a short slurp, then a swallow. */
-export function sip() {
-  const c = audio();
-  if (!c) return;
-  const t = c.currentTime;
-
-  // slurp: airy noise through a rising band, fluttering as it's drawn in
+/** One noisy pull of air and coffee through the lips. */
+function pull(c: AudioContext, t: number, dur: number, from: number, to: number, peak: number) {
   const air = c.createBufferSource();
-  air.buffer = noise(c, 0.7);
+  air.buffer = noise(c, dur + 0.05);
   const band = c.createBiquadFilter();
   band.type = "bandpass";
-  band.Q.value = 3.5;
-  band.frequency.setValueAtTime(650, t);
-  band.frequency.linearRampToValueAtTime(1500, t + 0.55);
-  const flutter = c.createGain();
-  flutter.gain.value = 0.55;
+  band.Q.value = 2.8;
+  band.frequency.setValueAtTime(from, t);
+  band.frequency.exponentialRampToValueAtTime(to, t + dur);
+  // the bubbling of liquid being drawn in
+  const bubble = c.createGain();
+  bubble.gain.value = 0.5;
   const lfo = c.createOscillator();
-  lfo.frequency.value = 19;
-  const lfoDepth = c.createGain();
-  lfoDepth.gain.value = 0.45;
-  lfo.connect(lfoDepth).connect(flutter.gain);
-  const slurp = c.createGain();
-  slurp.gain.setValueAtTime(0.0001, t);
-  slurp.gain.exponentialRampToValueAtTime(0.45, t + 0.09);
-  slurp.gain.setValueAtTime(0.45, t + 0.42);
-  slurp.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
-  air.connect(band).connect(flutter).connect(slurp).connect(c.destination);
+  lfo.type = "square";
+  lfo.frequency.setValueAtTime(17, t);
+  lfo.frequency.linearRampToValueAtTime(31, t + dur);
+  const depth = c.createGain();
+  depth.gain.value = 0.45;
+  lfo.connect(depth).connect(bubble.gain);
+  const env = c.createGain();
+  env.gain.setValueAtTime(0.0001, t);
+  env.gain.exponentialRampToValueAtTime(peak, t + 0.06);
+  env.gain.setValueAtTime(peak, t + dur * 0.7);
+  env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  air.connect(band).connect(bubble).connect(env).connect(c.destination);
   air.start(t);
-  air.stop(t + 0.7);
+  air.stop(t + dur + 0.05);
   lfo.start(t);
-  lfo.stop(t + 0.7);
+  lfo.stop(t + dur + 0.05);
+}
 
-  // swallow: a soft, falling low tone
-  const t2 = t + 0.8;
-  const gulp = c.createOscillator();
-  gulp.type = "sine";
-  gulp.frequency.setValueAtTime(240, t2);
-  gulp.frequency.exponentialRampToValueAtTime(105, t2 + 0.13);
-  const muffle = c.createBiquadFilter();
-  muffle.type = "lowpass";
-  muffle.frequency.value = 500;
-  gulp.connect(muffle).connect(envelope(c, t2, 0.5, 0.02, 0.14)).connect(c.destination);
-  gulp.start(t2);
-  gulp.stop(t2 + 0.2);
+/** A wet lip smack: two tiny pops. */
+function smack(c: AudioContext, t: number) {
+  for (const [dt, f, peak] of [[0, 1300, 0.5], [0.075, 900, 0.35]] as const) {
+    const pop = c.createBufferSource();
+    pop.buffer = noise(c, 0.03);
+    const band = c.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = f;
+    band.Q.value = 2;
+    pop.connect(band).connect(envelope(c, t + dt, peak, 0.002, 0.03)).connect(c.destination);
+    pop.start(t + dt);
+    pop.stop(t + dt + 0.04);
+  }
+}
+
+/**
+ * Slurping coffee, timed to the mug's trip toward the viewer (about 0.5 s up):
+ * a long slurp, a shorter one, then a smack of the lips.
+ */
+export function slurp() {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime + 0.5;
+  pull(c, t, 0.5, 500, 1700, 0.55);
+  pull(c, t + 0.58, 0.28, 700, 1500, 0.42);
+  smack(c, t + 0.98);
 }
