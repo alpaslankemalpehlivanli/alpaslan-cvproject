@@ -1,0 +1,760 @@
+{
+  "exhibits": [
+    {
+      "id": "subject",
+      "group": null,
+      "tab": {
+        "en": "The subject",
+        "tr": "Dosyanın sahibi"
+      },
+      "title": "Alpaslan Kemal Pehlivanlı",
+      "meta": "Product Specialist/Game Designer",
+      "place": "Ankara, Türkiye",
+      "hero": [
+        "me.webp"
+      ],
+      "tall": true,
+      "body": {
+        "en": "I'm an industrial engineering student at METU who designs games and builds products. Right now I design maps for Demonologist, I'm a co-founder of CineMention and TigerOne Studios, and I bring Türkiye's game industry together through OSE.",
+        "tr": "Oyun tasarlayan ve ürün geliştiren bir ODTÜ Endüstri Mühendisliği öğrencisiyim. Şu anda Demonologist için harita tasarlıyorum, CineMention ve TigerOne Studios'un kurucu ortağıyım ve OSE ile Türkiye oyun sektörünü bir araya getiriyorum."
+      },
+      "facts": {
+        "en": [
+          "Game design",
+          "Level design",
+          "Systems design",
+          "Product management",
+          "Unreal Engine 5"
+        ],
+        "tr": [
+          "Oyun tasarımı",
+          "Seviye tasarımı",
+          "Sistem tasarımı",
+          "Ürün yönetimi",
+          "Unreal Engine 5"
+        ]
+      },
+      "links": [
+        [
+          "LinkedIn",
+          "https://www.linkedin.com/in/alpaslankemal/"
+        ],
+        [
+          {
+            "en": "Game Portfolio",
+            "tr": "Oyun Portfolyosu"
+          },
+          "https://alpaslankemalpehlivanli.vercel.app/",
+          1
+        ],
+        [
+          {
+            "en": "CV (PDF)",
+            "tr": "Özgeçmiş (PDF)"
+          },
+          "Alpaslan-Kemal-Pehlivanli-CV.pdf",
+          1
+        ],
+        [
+          {
+            "en": "Chinese HSK 2 (PDF)",
+            "tr": "Çince HSK 2 belgesi (PDF)"
+          },
+          "Alpaslan-Kemal-Pehlivanli-HSK2.pdf",
+          1
+        ]
+      ],
+      "contact": true
+    },
+    {
+      "id": "skills",
+      "group": null,
+      "tab": {
+        "en": "Skills",
+        "tr": "Yetenekler"
+      },
+      "title": {
+        "en": "Skills and languages",
+        "tr": "Yetenekler ve diller"
+      },
+      "meta": {
+        "en": "What I work with",
+        "tr": "Çalıştığım alanlar"
+      },
+      "sections": [
+        [
+          "skillsH",
+          {
+            "en": [
+              "Product management",
+              "Game design",
+              "Level design",
+              "Systems design",
+              "Unreal Engine 5",
+              "Data analysis",
+              "KPIs and A/B testing",
+              "Retention",
+              "Mobile and PC games"
+            ],
+            "tr": [
+              "Ürün yönetimi",
+              "Oyun tasarımı",
+              "Seviye tasarımı",
+              "Sistem tasarımı",
+              "Unreal Engine 5",
+              "Veri analizi",
+              "KPI ve A/B testi",
+              "Elde tutma (retention)",
+              "Mobil ve PC oyunları"
+            ]
+          }
+        ],
+        [
+          "langsH",
+          {
+            "en": [
+              [
+                "Turkish",
+                "Native"
+              ],
+              [
+                "English",
+                "C1"
+              ],
+              [
+                "Chinese",
+                "A2, HSK2 180"
+              ]
+            ],
+            "tr": [
+              [
+                "Türkçe",
+                "Ana dil"
+              ],
+              [
+                "İngilizce",
+                "C1"
+              ],
+              [
+                "Çince",
+                "A2, HSK2 180"
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "demonologist",
+      "group": "exp",
+      "tab": {
+        "en": "Experience",
+        "tr": "Deneyim"
+      },
+      "logo": "logo-cwg.webp",
+      "logoDark": true,
+      "title": "Clock Wizard Games",
+      "meta": {
+        "en": "Game Designer on Demonologist",
+        "tr": "Demonologist'te Oyun Tasarımcısı"
+      },
+      "place": {
+        "en": "Remote, since 07/2026",
+        "tr": "Uzaktan, 07/2026'dan beri"
+      },
+      "hero": [
+        "demo-cap.webp",
+        "demo-1.webp",
+        "demo-lobby.webp",
+        "demo-class.webp"
+      ],
+      "body": {
+        "en": "I lead game design for the 3 latest maps of Demonologist, a co-op horror game for 1–4 players with more than 1.5 million copies sold. I introduced new gameplay mechanics, puzzles and exorcism systems.",
+        "tr": "1–4 oyunculu co-op korku oyunu Demonologist'in (1,5 milyondan fazla satış) son 3 haritasının oyun tasarımına liderlik ediyorum. Yeni oynanış mekanikleri, bulmacalar ve şeytan çıkarma sistemleri tasarladım."
+      },
+      "facts": {
+        "en": [
+          "3 latest maps",
+          "1.5M+ copies sold",
+          "Puzzles",
+          "Exorcism systems"
+        ],
+        "tr": [
+          "Son 3 harita",
+          "1,5M+ satış",
+          "Bulmacalar",
+          "Şeytan çıkarma sistemleri"
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Steam page and trailers",
+            "tr": "Steam sayfası ve fragmanlar"
+          },
+          "https://store.steampowered.com/app/1929610/Demonologist"
+        ],
+        [
+          "clockwizardgames.com",
+          "https://www.clockwizardgames.com/",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "tigerone",
+      "group": "exp",
+      "tab": {
+        "en": "Experience",
+        "tr": "Deneyim"
+      },
+      "logo": "logo-t1.webp",
+      "title": "TigerOne Studios",
+      "meta": {
+        "en": "Co-Founder, Game Designer",
+        "tr": "Kurucu Ortak, Oyun Tasarımcısı"
+      },
+      "place": {
+        "en": "Ankara, since 07/2025",
+        "tr": "Ankara, 07/2025'ten beri"
+      },
+      "hero": [
+        "tiger-magtwin.webp",
+        "tiger-trick.webp",
+        "tiger-home-v2.webp",
+        "tiger-ilunia-v2.webp"
+      ],
+      "fit": true,
+      "body": {
+        "en": "I co-founded an indie game studio and led the design of 6 playable prototypes in 6 months, 4 for PC and 2 for mobile, under sprint and game-jam timelines. MagTwin and Project Ilunia are in the games cluster.",
+        "tr": "Bağımsız bir oyun stüdyosunu ortak kurdum ve 6 ayda 6 oynanabilir prototipin (4 PC, 2 mobil) tasarımına sprint ve game jam takvimleriyle liderlik ettim. MagTwin ve Project Ilunia oyunlar bölümünde."
+      },
+      "bullets": {
+        "en": [
+          "I designed mechanic-first systems with strong core loops, fast onboarding and scalable progression.",
+          "I structured design docs around interaction clarity, player feedback and friction analysis.",
+          "I iterated through playtests, refining engagement flow, session pacing and replay value."
+        ],
+        "tr": [
+          "Güçlü çekirdek döngüler, hızlı öğrenme ve ölçeklenebilir ilerleme sunan mekanik odaklı sistemler tasarladım.",
+          "Tasarım dokümanlarını etkileşim netliği, oyuncu geri bildirimi ve sürtünme analizi üzerine yapılandırdım.",
+          "Oyun testleriyle iterasyon yaparak etkileşim akışını, oturum temposunu ve tekrar oynanabilirliği geliştirdim."
+        ]
+      },
+      "facts": {
+        "en": [
+          "6 prototypes",
+          "6 months",
+          "4 PC, 2 mobile"
+        ],
+        "tr": [
+          "6 prototip",
+          "6 ay",
+          "4 PC, 2 mobil"
+        ]
+      },
+      "links": [
+        [
+          "tigeronestudios.com",
+          "https://www.tigeronestudios.com/"
+        ],
+        [
+          {
+            "en": "TigerOne on LinkedIn",
+            "tr": "TigerOne LinkedIn sayfası"
+          },
+          "https://www.linkedin.com/company/tigerone-studios",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "ose",
+      "group": "exp",
+      "tab": {
+        "en": "Experience",
+        "tr": "Deneyim"
+      },
+      "logo": "logo-ose.svg",
+      "title": {
+        "en": "Game Industry Events (OSE)",
+        "tr": "Oyun Sektörü Etkinlikleri (OSE)"
+      },
+      "meta": {
+        "en": "Business Development & Product (OSE App)",
+        "tr": "İş Geliştirme ve Ürün (OSE App)"
+      },
+      "place": {
+        "en": "Ankara, since 05/2026",
+        "tr": "Ankara, 05/2026'dan beri"
+      },
+      "hero": [
+        "ose-og.webp"
+      ],
+      "body": {
+        "en": "OSE brings **every public game industry event in Türkiye** into one place. I lead **business development** and run **product for the OSE App**, which launched after I joined.",
+        "tr": "OSE, **Türkiye'deki tüm halka açık oyun sektörü etkinliklerini** tek adreste topluyor. **İş geliştirmeyi** yürütüyorum ve ben katıldıktan sonra çıkan **OSE App'in ürün tarafını** yönetiyorum."
+      },
+      "bullets": {
+        "en": [
+          "**Discovery:** list, calendar, filters, ratings and comments.",
+          "**Radars:** email alerts for chosen cities and event types.",
+          "**QR check-in:** organizers scan, attendance lands on the profile.",
+          "**Badges & social:** badges, follows, a feed and reminders.",
+          "**Organizer flow:** event submissions with review and moderation."
+        ],
+        "tr": [
+          "**Keşif:** liste, takvim, filtreler, puanlama ve yorumlar.",
+          "**Radarlar:** seçilen şehir ve etkinlik türleri için e-posta uyarısı.",
+          "**QR ile katılım:** organizatör okutur, katılım profile işlenir.",
+          "**Rozetler ve sosyal:** rozetler, takip, akış ve hatırlatıcılar.",
+          "**Organizatör akışı:** inceleme ve moderasyonlu etkinlik başvuruları."
+        ]
+      },
+      "facts": {
+        "en": [
+          "Product, OSE App",
+          "3,000+ events announced",
+          "8 industry interviews",
+          "2 investor events"
+        ],
+        "tr": [
+          "Ürün, OSE App",
+          "3.000+ duyurulan etkinlik",
+          "8 sektör röportajı",
+          "2 yatırımcı etkinliği"
+        ]
+      },
+      "links": [
+        [
+          "oyunsektoruetkinlikleri.com",
+          "https://oyunsektoruetkinlikleri.com/"
+        ],
+        [
+          "OSE App",
+          "https://app.oyunsektoruetkinlikleri.com/"
+        ]
+      ]
+    },
+    {
+      "id": "trick",
+      "group": "games",
+      "tab": {
+        "en": "Game",
+        "tr": "Oyun"
+      },
+      "title": "Trick or Admit",
+      "meta": {
+        "en": "Asymmetric deduction game, made in UE5",
+        "tr": "Asimetrik çıkarım oyunu, UE5 ile"
+      },
+      "place": {
+        "en": "Global Game Jam, GGConvention, 12/2025, built in 48 hours",
+        "tr": "Global Game Jam, GGConvention, 12/2025, 48 saatte geliştirildi"
+      },
+      "hero": [
+        "trick-main.webp",
+        "trick-1.webp",
+        "trick-2.webp"
+      ],
+      "body": {
+        "en": "A Halloween deduction game. As the party's security guard, the player questions each guest and decides who gets in. Guests may lie, so spotting contradictions in answers and behavior is the core challenge.",
+        "tr": "Cadılar Bayramı temalı bir çıkarım oyunu. Oyuncu partinin güvenlik görevlisi olarak her misafiri sorguluyor ve kimin içeri gireceğine karar veriyor. Misafirler yalan söyleyebilir; cevaplardaki ve davranışlardaki çelişkileri yakalamak oyunun özü."
+      },
+      "bullets": {
+        "en": [
+          "I led the design: core hook, player flow and the evidence-driven dialogue system.",
+          "I built the asymmetric identity validation framework and the suspicion progression rules.",
+          "Tension grows through structured dialogue and evidence checks, with no randomness."
+        ],
+        "tr": [
+          "Tasarıma liderlik ettim: ana fikir, oyuncu akışı ve kanıta dayalı diyalog sistemi.",
+          "Asimetrik kimlik doğrulama yapısını ve şüphe ilerleme kurallarını kurdum.",
+          "Gerilim, rastgelelik olmadan yapılandırılmış diyalog ve kanıt kontrolüyle artıyor."
+        ]
+      },
+      "facts": {
+        "en": [
+          "Game systems",
+          "Narrative design",
+          "Bluffing mechanic"
+        ],
+        "tr": [
+          "Oyun sistemleri",
+          "Anlatı tasarımı",
+          "Blöf mekaniği"
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Game page on TigerOne",
+            "tr": "TigerOne'daki oyun sayfası"
+          },
+          "https://www.tigeronestudios.com/trick-or-admit"
+        ],
+        [
+          {
+            "en": "Play the demo",
+            "tr": "Demoyu oyna"
+          },
+          "https://globalgamejam.org/games/2026/trick-or-admit-2"
+        ],
+        [
+          {
+            "en": "Project files",
+            "tr": "Proje dosyaları"
+          },
+          "https://drive.google.com/drive/folders/1kcMAYxH8025gZR8k08pMghBtJq86JE1e?usp=sharing",
+          1
+        ],
+        [
+          {
+            "en": "See the first-place award",
+            "tr": "Birincilik ödülüne bak"
+          },
+          null,
+          1,
+          "ggj"
+        ]
+      ]
+    },
+    {
+      "id": "tutsak",
+      "group": "games",
+      "tab": {
+        "en": "Game",
+        "tr": "Oyun"
+      },
+      "title": "TUTSAK",
+      "meta": {
+        "en": "Narrative courtroom puzzle, made in UE5",
+        "tr": "Anlatı odaklı mahkeme bulmacası, UE5 ile"
+      },
+      "place": "AyazJam 2025, 12/2025",
+      "hero": [
+        "tutsak-main.webp",
+        "tutsak-1.webp",
+        "tutsak-2.webp"
+      ],
+      "body": {
+        "en": "A narrative puzzle game about changing a court verdict. Players edit the evidence (photos, recordings, statements) to shift the outcome, and small changes create large narrative consequences.",
+        "tr": "Bir mahkeme kararını değiştirmeye dayalı anlatı odaklı bir bulmaca oyunu. Oyuncular sonucu değiştirmek için kanıtları (fotoğraflar, kayıtlar, ifadeler) düzenliyor; küçük değişiklikler büyük anlatı sonuçları doğuruyor."
+      },
+      "bullets": {
+        "en": [
+          "I designed the evidence manipulation mechanic and the branching consequence logic from scratch.",
+          "Butterfly-effect structure: small evidence swaps lead to very different stories.",
+          "I built the level design around players reinterpreting information."
+        ],
+        "tr": [
+          "Kanıt değiştirme mekaniğini ve dallanan sonuç mantığını sıfırdan tasarladım.",
+          "Kelebek etkisi yapısı: küçük kanıt değişiklikleri bambaşka hikâyelere yol açıyor.",
+          "Seviye tasarımını oyuncunun bilgiyi yeniden yorumlaması üzerine kurdum."
+        ]
+      },
+      "facts": {
+        "en": [
+          "Narrative design",
+          "Level design",
+          "Systems design"
+        ],
+        "tr": [
+          "Anlatı tasarımı",
+          "Seviye tasarımı",
+          "Sistem tasarımı"
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Game page on TigerOne",
+            "tr": "TigerOne'daki oyun sayfası"
+          },
+          "https://www.tigeronestudios.com/tutsak"
+        ],
+        [
+          {
+            "en": "▶ Gameplay",
+            "tr": "▶ Oynanış"
+          },
+          "https://drive.google.com/file/d/19v6xlY8YQ_Qs3_BSc5y-lPItE4TtaV6J/view"
+        ],
+        [
+          {
+            "en": "Play the demo",
+            "tr": "Demoyu oyna"
+          },
+          "https://fiuby.com/games/tutsak"
+        ],
+        [
+          {
+            "en": "▶ Trailer",
+            "tr": "▶ Fragman"
+          },
+          "https://drive.google.com/file/d/1fyNzq8WzzS_4O_7iytkbRZSmbBNRMkZG/view",
+          1
+        ],
+        [
+          {
+            "en": "See the third-place award",
+            "tr": "Üçüncülük ödülüne bak"
+          },
+          null,
+          1,
+          "ayazjam"
+        ]
+      ]
+    },
+    {
+      "id": "magtwin",
+      "group": "games",
+      "tab": {
+        "en": "Game",
+        "tr": "Oyun"
+      },
+      "title": "MagTwin",
+      "meta": {
+        "en": "Asymmetric co-op magnetic puzzle shooter",
+        "tr": "Asimetrik co-op manyetik bulmaca nişancı oyunu"
+      },
+      "place": "TigerOne Studios, UE5",
+      "hero": [
+        "magtwin-main.webp",
+        "magtwin-1.webp",
+        "magtwin-3.webp"
+      ],
+      "body": {
+        "en": "A co-op puzzle game built around magnetic powers. Two players control characters with opposite magnetic forces and use attraction and repulsion to move objects, activate mechanisms and solve puzzles together.",
+        "tr": "Manyetik güçler üzerine kurulu bir co-op bulmaca oyunu. İki oyuncu zıt manyetik kuvvetlere sahip karakterleri yönetiyor; nesneleri hareket ettirmek, mekanizmaları çalıştırmak ve bulmacaları birlikte çözmek için çekme ve itmeyi kullanıyor."
+      },
+      "bullets": {
+        "en": [
+          "I wrote the polarity rule system and the interdependent co-op puzzle framework.",
+          "Progression demands synchronized spatial reasoning, with attraction and repulsion as active verbs.",
+          "I designed it for mobile, with mechanic-first systems and fast onboarding."
+        ],
+        "tr": [
+          "Kutup kuralı sistemini ve birbirine bağlı co-op bulmaca yapısını yazdım.",
+          "İlerleme, çekme ve itmenin aktif eylemler olduğu eşzamanlı uzamsal düşünme gerektiriyor.",
+          "Mobil için mekanik odaklı sistemler ve hızlı öğrenmeyle tasarladım."
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Game page on TigerOne",
+            "tr": "TigerOne'daki oyun sayfası"
+          },
+          "https://www.tigeronestudios.com/magtwin"
+        ],
+        [
+          {
+            "en": "▶ Watch the trailer",
+            "tr": "▶ Fragmanı izle"
+          },
+          "https://youtu.be/3yoQEc8ZdeA"
+        ]
+      ]
+    },
+    {
+      "id": "ilunia",
+      "group": "games",
+      "tab": {
+        "en": "Game",
+        "tr": "Oyun"
+      },
+      "title": "Project Ilunia",
+      "meta": {
+        "en": "Co-op psychological puzzle",
+        "tr": "Co-op psikolojik bulmaca"
+      },
+      "place": "TigerOne Studios, UE5",
+      "hero": [
+        "ilunia-hall.webp",
+        "ilunia-mask.webp",
+        "ilunia-chess.webp"
+      ],
+      "fit": true,
+      "body": {
+        "en": "A co-op psychological puzzle where two players see the world differently. Each player gets different pieces of information, so they must describe what they see and work together to read symbols, messages and clues in the environment.",
+        "tr": "İki oyuncunun dünyayı farklı gördüğü co-op psikolojik bir bulmaca. Her oyuncu farklı bilgi parçaları alıyor; gördüklerini anlatmak ve semboller, mesajlar ve çevresel ipuçlarını birlikte çözmek zorundalar."
+      },
+      "bullets": {
+        "en": [
+          "Asymmetric perception: two players see different realities and must reconcile them.",
+          "Information gaps force communication: every symbol and clue must be described aloud.",
+          "A mysterious atmosphere built on cooperation, perceptual dissonance and shared discovery."
+        ],
+        "tr": [
+          "Asimetrik algı: iki oyuncu farklı gerçeklikler görüyor ve bunları uzlaştırmak zorunda.",
+          "Bilgi boşlukları iletişimi zorunlu kılıyor: her sembol ve ipucu sesli anlatılmalı.",
+          "İş birliği, algı uyuşmazlığı ve ortak keşif üzerine kurulu gizemli bir atmosfer."
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Game page on TigerOne",
+            "tr": "TigerOne'daki oyun sayfası"
+          },
+          "https://www.tigeronestudios.com/ilunia"
+        ],
+        [
+          {
+            "en": "▶ Watch gameplay",
+            "tr": "▶ Oynanışı izle"
+          },
+          "https://drive.google.com/file/d/1Q3pJTGQmIhLe-6M33GN-pFGF_WGWgrOr/view?usp=sharing"
+        ]
+      ]
+    },
+    {
+      "id": "ggj",
+      "group": "ach",
+      "tab": {
+        "en": "Achievement, 1st place",
+        "tr": "Başarı, birincilik"
+      },
+      "logo": "logo-ggj.svg",
+      "logoDark": true,
+      "title": "Global Game Jam, GGConvention",
+      "meta": {
+        "en": "First place with Trick or Admit",
+        "tr": "Trick or Admit ile birincilik"
+      },
+      "place": "12/2025",
+      "hero": [
+        "ggj-photo.webp",
+        "trick-main.webp"
+      ],
+      "body": {
+        "en": "I led the design of Trick or Admit, an asymmetric psychological deduction game built on evidence-driven dialogue. I developed a structured bluffing mechanic and we delivered a complete playable build within 48 hours, ranking 1st locally among 60 teams.",
+        "tr": "Kanıta dayalı diyalog üzerine kurulu asimetrik psikolojik çıkarım oyunu Trick or Admit'in tasarımına liderlik ettim. Yapılandırılmış bir blöf mekaniği geliştirdim; 48 saat içinde eksiksiz, oynanabilir bir sürüm teslim ederek 60 takım arasında yerel birinci olduk."
+      },
+      "facts": {
+        "en": [
+          "1st of 60 teams",
+          "48-hour build"
+        ],
+        "tr": [
+          "60 takım arasında 1.",
+          "48 saatte teslim"
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Play the demo",
+            "tr": "Demoyu oyna"
+          },
+          "https://globalgamejam.org/games/2026/trick-or-admit-2"
+        ],
+        [
+          {
+            "en": "Open the game file",
+            "tr": "Oyun dosyasını aç"
+          },
+          null,
+          1,
+          "trick"
+        ]
+      ]
+    },
+    {
+      "id": "ayazjam",
+      "group": "ach",
+      "tab": {
+        "en": "Achievement, 3rd place",
+        "tr": "Başarı, üçüncülük"
+      },
+      "title": "AyazJam 2025",
+      "meta": {
+        "en": "Third place with TUTSAK",
+        "tr": "TUTSAK ile üçüncülük"
+      },
+      "place": "12/2025",
+      "hero": [
+        "ayaz-photo.webp",
+        "ayaz-team.webp",
+        "tutsak-main.webp"
+      ],
+      "body": {
+        "en": "We placed 3rd among 50 teams with TUTSAK, a narrative-driven courtroom game. With a multidisciplinary team I prototyped and delivered a complete game under time pressure, and designed the core game and level mechanics around evidence manipulation and player choice.",
+        "tr": "Anlatı odaklı mahkeme oyunu TUTSAK ile 50 takım arasında 3. olduk. Disiplinler arası bir ekiple zaman baskısı altında eksiksiz bir oyun prototipleyip teslim ettim; çekirdek oyun ve seviye mekaniklerini kanıt değiştirme ve oyuncu seçimi üzerine tasarladım."
+      },
+      "facts": {
+        "en": [
+          "3rd of 50 teams",
+          "Multidisciplinary team"
+        ],
+        "tr": [
+          "50 takım arasında 3.",
+          "Disiplinler arası ekip"
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "Jam files",
+            "tr": "Jam dosyaları"
+          },
+          "https://drive.google.com/drive/folders/1xOfnskt10NkJDBH6teDkln__hK0jMGYF?usp=sharing"
+        ],
+        [
+          {
+            "en": "Open the game file",
+            "tr": "Oyun dosyasını aç"
+          },
+          null,
+          1,
+          "tutsak"
+        ]
+      ]
+    },
+    {
+      "id": "loreal",
+      "group": "ach",
+      "tab": {
+        "en": "Achievement, 2nd place",
+        "tr": "Başarı, ikincilik"
+      },
+      "title": "L'Oréal Brandstorm 2025",
+      "meta": {
+        "en": "Second place in the Istanbul finals",
+        "tr": "İstanbul finalinde ikincilik"
+      },
+      "place": "11/2024 – 05/2025",
+      "hero": [
+        "loreal-main.webp",
+        "loreal-stage.webp",
+        "loreal-pitch.webp"
+      ],
+      "body": {
+        "en": "I designed a VR recommendation system that gives users a personalized beauty and care experience in a virtual environment. We placed 2nd among 200 teams in the Istanbul finals, as one of the top 4 finalist teams.",
+        "tr": "Kullanıcılara sanal ortamda kişiselleştirilmiş bir bakım deneyimi sunan VR tabanlı bir öneri sistemi tasarladım. İstanbul finalinde 200 takım arasında 2. olduk; ilk 4 finalist takımdan biriydik."
+      },
+      "facts": {
+        "en": [
+          "2nd of 200 teams",
+          "Top 4 finalist",
+          "VR concept"
+        ],
+        "tr": [
+          "200 takım arasında 2.",
+          "İlk 4 finalist",
+          "VR konsepti"
+        ]
+      },
+      "links": [
+        [
+          {
+            "en": "▶ Product video",
+            "tr": "▶ Ürün videosu"
+          },
+          "https://www.youtube.com/watch?v=Ab5HMRR4nso"
+        ]
+      ]
+    }
+  ]
+}
