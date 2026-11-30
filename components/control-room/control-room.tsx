@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { asset, channelOf, CHANNELS, UI, type ChannelId, type Lang } from "@/data/room";
 import { ScreenOS } from "./screen-os";
-import { keyClick, sip } from "./sounds";
+import { keyClick, slurp } from "./sounds";
 import s from "./room.module.css";
 
 /* ── what is on the wall ──────────────────────────────────────────── */
@@ -123,10 +123,24 @@ type Phase = "room" | "in" | "screen" | "out";
 
 /* ── small pieces ─────────────────────────────────────────────────── */
 
+/** The room runs on Türkiye time (Europe/Istanbul), wherever the visitor is. */
+const trClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Istanbul",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+type Time = { h: number; m: number; s: number };
+function turkeyTime(d: Date): Time {
+  const part = (type: string) => Number(trClock.formatToParts(d).find((p) => p.type === type)?.value ?? 0);
+  return { h: part("hour"), m: part("minute"), s: part("second") };
+}
+
 function useNow(every = 1000) {
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Time | null>(null);
   useEffect(() => {
-    const tick = () => setNow(new Date());
+    const tick = () => setNow(turkeyTime(new Date()));
     const first = setTimeout(tick, 0); // after hydration, so server and client markup match
     const id = setInterval(tick, every);
     return () => { clearTimeout(first); clearInterval(id); };
@@ -148,7 +162,7 @@ function Feed({ m, seed, still, onOpen }: { m: Extract<Screen, { kind: "feed" }>
     }, 6500 + seed * 400);
     return () => clearInterval(id);
   }, [still, m.pics.length, seed]);
-  const stamp = now ? `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}` : "--:--:--";
+  const stamp = now ? `${pad(now.h)}:${pad(now.m)}:${pad(now.s)}` : "--:--:--";
   return (
     <div className={`${s.feed} ${flick ? s.flick : ""}`}>
       <img src={asset(m.pics[i])} alt="" />
@@ -173,8 +187,8 @@ function Crt({ box, children, tape, big }: { box: Box; children: React.ReactNode
 
 function Clock({ pos }: { pos: Pos }) {
   const now = useNow(15000);
-  const h = now ? (now.getHours() % 12) * 30 + now.getMinutes() * 0.5 : 300;
-  const mi = now ? now.getMinutes() * 6 : 60;
+  const h = now ? (now.h % 12) * 30 + now.m * 0.5 : 300;
+  const mi = now ? now.m * 6 : 60;
   return (
     <div className={s.clock} style={at(pos)} aria-hidden="true">
       {Array.from({ length: 12 }, (_, k) => <i key={k} style={{ transform: `rotate(${k * 30}deg)` }} />)}
@@ -237,6 +251,7 @@ export function ControlRoom() {
   const [reduced, setReduced] = useState(false);
   const [keyDown, setKeyDown] = useState<string | null>(null);
   const [sipping, setSipping] = useState(false);
+  const [mugTrip, setMugTrip] = useState<CSSProperties>({});
   const lastOpener = useRef<HTMLElement | null>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -332,11 +347,19 @@ export function ControlRoom() {
     setKeyDown(id);
     later(() => setKeyDown((k) => (k === id ? null : k)), 110);
   };
-  const drink = () => {
+  /** the mug comes up toward you, you drink, it goes back down */
+  const drink = (mug: HTMLElement) => {
     if (sipping) return;
-    sip();
+    const r = mug.getBoundingClientRect();
+    const k = Math.min((view.vh * 0.55) / r.height, (view.vw * 0.5) / r.width);
+    // the mug lives on the scaled board, so the move is in board units
+    const dx = (view.vw / 2 - (r.left + r.width / 2)) / view.sc;
+    const dy = (view.vh * 0.56 - (r.top + r.height / 2)) / view.sc;
+    setMugTrip({ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, ["--k" as string]: k });
+    slurp();
     setSipping(true);
-    later(() => setSipping(false), 1150);
+    // the animation's end puts the mug down; this is only a fallback (reduced motion, no animation)
+    later(() => setSipping(false), reduced ? 900 : 4000);
   };
 
   /* keyboard: one listener, always calling the latest handler */
@@ -427,8 +450,9 @@ export function ControlRoom() {
           <button
             type="button"
             className={`${s.mug} ${sipping ? s.sipping : ""}`}
-            style={at(L.mug)}
-            onClick={drink}
+            style={{ ...at(L.mug), ...mugTrip }}
+            onClick={(e) => drink(e.currentTarget)}
+            onAnimationEnd={() => setSipping(false)}
             aria-label={u.coffee}
           >
             <i />
