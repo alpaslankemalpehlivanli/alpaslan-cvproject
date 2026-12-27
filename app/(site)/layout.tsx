@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bangers, Nunito, JetBrains_Mono, Caveat } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 
 const bangers = Bangers({
   variable: "--font-bangers",
