@@ -105,7 +105,7 @@ ${[["XII", "Mekanikler", 0], ["IV", "Bulmacalar", 4], ["VIII", "Şeytan çıkarm
       });
     }
   },
-  // ------------------------------------------------ TigerOne: altı kartlık el
+  // ------------------------------------------------ TigerOne: dört oyun kartı
   tiger: {
     html: I => `<div class="g g-t1"><div class="sl" aria-hidden="true"><i></i><i></i><i></i></div><div class="gx"><div class="gt"><h1 lang="en"><img src="${I["l-t1"]}" alt="TigerOne Studios"></h1><p class="lead">Kurucu ortak ve oyun tasarımcısı, 07/2025'ten beri.</p><p>Bağımsız bir oyun stüdyosunu ortak kurdum. 6 ayda 6 oynanabilir prototip çıkardık, dördü burada. Tasarıma sprint ve game jam takvimleriyle liderlik ettim.</p>${li(["Güçlü çekirdek döngüler ve ölçeklenebilir ilerleme sunan sistemler tasarladım.", "Tasarım dokümanlarını etkileşim netliği ve sürtünme analizi üzerine kurdum.", "Oyun testleriyle akışı, tempoyu ve tekrar oynanabilirliği geliştirdim."])}${back}</div>
 <div class="sixw"><p class="how">Bir oyuna dokun, kendi kartı açılsın.</p><div class="six">${[["mag", "MagTwin", "mag", "J"], ["ilunia", "Project Ilunia", "ilkey", "Q"], ["trick", "Trick or Admit", "toa", "K"], ["tutsak", "TUTSAK", "tutsak", "10"]].map(([id, n, k, v], i) => kc(v, `<img src="${artURL(id)}" alt="">`, "t1c", "♠", K, "button", `aria-label="${n}" data-id="${id}" style="--i:${i}"`)).join("")}</div></div></div></div>`,
@@ -205,7 +205,7 @@ ${[["XII", "Mekanikler", 0], ["IV", "Bulmacalar", 4], ["VIII", "Şeytan çıkarm
           const id = ++run;
           end = true;
           busy = false;
-          b.textContent = "Baştan dağıt";
+          b.textContent = "Baştan başla";
           fin.forEach(i => C[i].className = "f");
           setTimeout(() => {
             if (id != run || !H.isConnected) return;
@@ -266,7 +266,7 @@ ${[["XII", "Mekanikler", 0], ["IV", "Bulmacalar", 4], ["VIII", "Şeytan çıkarm
           return;
         }
         busy = true;
-        b.textContent = "Baştan dağıt";
+        b.textContent = "Baştan başla";
         const o = C.map((_, i) => i).filter(i => !fin.has(i) && !out.has(i)).sort((a, b) => Math.sin(a * 91.7) - Math.sin(b * 91.7));
         let k = 0;
         const step = () => {

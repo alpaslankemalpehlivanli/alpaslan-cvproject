@@ -420,15 +420,19 @@ body:not(.nav) .nv {
   opacity: 1;
 }
 body[data-s=masa] #say {
-  left: 7vw;
-  top: 30vh;
+  /* afiş ile sihirbaz arasındaki perde boşluğu */
+  left: auto;
+  right: calc(50vw + 13vh);
+  top: 19vh;
   transform: none;
-  max-width: 22vw;
-  text-align: left;
+  max-width: 27vh;
+  text-align: right;
+  font-size: clamp(20px, 4.4vh, 44px);
 }
 body.top[data-s=masa] #say {
   font-size: clamp(20px, 2.5vw, 36px);
   left: 50%;
+  right: auto;
   top: 22px;
   bottom: auto;
   transform: translateX(-50%);
@@ -587,6 +591,8 @@ body.top[data-s=masa] #hint {
   }
   body[data-s=masa] #say {
     left: 50%;
+    right: auto;
+    font-size: clamp(24px, 3vw, 42px);
     top: 21vh;
     bottom: auto;
     transform: translateX(-50%);
@@ -627,8 +633,11 @@ body.top[data-s=masa] #hint {
 @media (max-width: 1240px) and (min-aspect-ratio: 1/1) and (min-width: 761px) {
   body[data-s=masa]:not(.top) #hint {
     bottom: auto;
-    top: 92px;
-    max-width: 230px;
+    /* solda ad, altında afiş var: ipucu boş kalan sağ üst köşeye */
+    left: auto;
+    right: 28px;
+    top: 20px;
+    text-align: right;
   }
 }
 @media (prefers-reduced-motion: reduce) {

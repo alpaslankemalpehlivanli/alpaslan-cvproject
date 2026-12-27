@@ -1,4 +1,4 @@
-import { THREE, V, mat, phys, flat, mesh, tex, rng } from "./lib.js";
+import { THREE, V, mat, phys, flat, mesh, tex, rng, deform } from "./lib.js";
 // Baş: vesikalık fotoğrafın oranlarıyla yontulmuş yüz, ışığı sahneden alır. 1 birim = yarım baş boyu.
 const {
     max,
@@ -775,7 +775,83 @@ export const skinMat = (o = {}) => skinify(phys("#ffffff", {
   ...o
 }));
 let hG, sG, eG, LG, iris, strk;
-export function buildHead() {
+/* Şapkanın kafadaki yeri: kenar düzlemi alından geçer, hafif yana yatık */
+const HAT = {
+  at: [0.01, .70, -.035],
+  rot: [-.13, 0, -.055],
+  rx: .775,
+  rz: .905,
+  h: .66
+};
+const hatM = () => new THREE.Matrix4().compose(V(...HAT.at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...HAT.rot)), V(1, 1, 1));
+// saçın şapkanın içinde kalan kısmı kalıba sıkışır
+function tuck(g0) {
+  const g = g0.clone(),
+    p = g.attributes.position,
+    m = hatM(),
+    i = m.clone().invert(),
+    v = V();
+  for (let q = 0; q < p.count; q++) {
+    v.fromBufferAttribute(p, q).applyMatrix4(i);
+    const k = ss(-.10, .02, v.y);
+    if (k > 0) {
+      const r = Math.hypot(v.x / HAT.rx, v.z / HAT.rz),
+        f = r > .93 ? mix(1, .93 / r, k) : 1;
+      v.x *= f;
+      v.z *= f;
+      v.y = Math.min(v.y, HAT.h * .6);
+    }
+    v.applyMatrix4(m);
+    p.setXYZ(q, v.x, v.y, v.z);
+  }
+  return g;
+}
+function buildHat(head) {
+  const g = new THREE.Group();
+  g.position.set(...HAT.at);
+  g.rotation.set(...HAT.rot);
+  head.add(g);
+  const silk = phys("#15141c", {
+      roughness: .5,
+      sheen: 1,
+      sheenRoughness: .3,
+      sheenColor: new THREE.Color("#5a62a8"),
+      side: THREE.DoubleSide
+    }),
+    band = phys("#6a1024", {
+      roughness: .38,
+      sheen: 1,
+      sheenColor: new THREE.Color("#ff6a80"),
+      sheenRoughness: .3
+    }),
+    oval = (pr, n = 90) => deform(new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, y)), n), v => {
+      const r = Math.hypot(v.x, v.z),
+        a = Math.atan2(v.x, v.z),
+        e = Math.max(0, r - 1);
+      v.x = Math.sin(a) * (HAT.rx * Math.min(r, 1) + e);
+      v.z = Math.cos(a) * (HAT.rz * Math.min(r, 1) + e);
+      v.y += e * e * 1.9 * Math.pow(Math.abs(Math.sin(a)), 3) - e * .16 * Math.pow(Math.abs(Math.cos(a)), 2);
+    });
+  const H = HAT.h,
+    side = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    side.push([1 - .055 * Math.sin(t * Math.PI * .8) + .012 * t, H * t]);
+  }
+  mesh(oval([[.985, -.03], [1.0, 0], [1.10, .004], [1.20, .008], [1.285, .014], [1.30, .026], [1.285, .038], [1.18, .030], [1.06, .028], [1.0, .034]]), silk, {
+    to: g
+  });
+  mesh(oval([...side, [.985, H + .022], [.95, H + .034], [.6, H + .036], [0, H + .036]]), silk, {
+    to: g
+  });
+  mesh(oval([[.995, .03], [1.012, .036], [.978, .20], [.965, .206]]), band, {
+    to: g
+  });
+  return g;
+}
+export function buildHead({
+  hat = false
+} = {}) {
   headG ??= headGeo();
   mapT ??= faceMap();
   furG ??= furGeo();
@@ -952,15 +1028,16 @@ export function buildHead() {
     specularIntensity: .45,
     envMapIntensity: .35
   });
-  mesh(sG, mat("#140b08", {
+  mesh(hat ? tuck(sG) : sG, mat("#140b08", {
     roughness: .9
   }), {
     to: head
   });
-  mesh(hG, hm, {
+  mesh(hat ? tuck(hG) : hG, hm, {
     to: head,
     cast: false
   });
+  if (hat) buildHat(head);
   head.scale.setScalar(.142);
   head.position.set(0, .185, .03);
   const st = {
