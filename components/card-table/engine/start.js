@@ -79,7 +79,7 @@ const ui = {
     $("#suits").innerHTML = list
       ? list.map((c) => `<button data-c="${c.id}">${c.n}</button>`).join("")
       : Object.entries(SUITS)
-          .map(([k, s]) => `<button data-k="${k}">${s.n} kartı at</button>`)
+          .map(([k, s]) => `<button data-k="${k}">${s.n} kartını seç</button>`)
           .join("");
   },
   phone(onClose) {
@@ -152,7 +152,7 @@ function wireControls() {
   };
 
   $("#tabs").innerHTML =
-    `<div role="group" aria-label="Başka bir ele geç">${Object.entries(SUITS)
+    `<div role="group" aria-label="Başka bir karta geç">${Object.entries(SUITS)
       .map(([k, s]) => `<button data-k="${k}">${suitSvg(s.g, "currentColor")}${s.n}</button>`)
       .join("")}</div>` +
     `<button class="tp" aria-label="Kartları topla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="3" transform="translate(0 -2)"/></svg><span>Kartları topla</span><i>Topla</i></button>`;

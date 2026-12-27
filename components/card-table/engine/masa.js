@@ -1,7 +1,8 @@
-import { THREE, V, toon, phys, bump, woodTex, roomEnv, rough, sharp, sharpen, flat, mesh, rbox, cyl, lathe, deform, tex, imgTex, IM, cover, anim, wait, E, sfx, RM, post, hiRes } from "./lib.js";
+import { THREE, V, toon, phys, roomEnv, sharp, sharpen, flat, mesh, rbox, tex, anim, wait, E, sfx, RM, post, hiRes } from "./lib.js";
 import { buildMan } from "./man.js";
+import { buildStage, buildSparks, starPath, moonPath } from "./sahne.js";
 import { handTex } from "./el.js";
-import { ART, fit } from "./art.js";
+import { ART } from "./art.js";
 import { SUITS, CARDS, VALE } from "./data.js";
 const CW = .17,
   CH = .238;
@@ -172,16 +173,24 @@ const backTex = () => kart((c, W, H) => {
     c.save();
     c.translate(X, Y);
     c.rotate(i * Math.PI / 2);
-    suitPath(c, "♠♥♣♦"[i], 0, -88, 42, G);
+    c.fillStyle = G;
+    c.translate(0, -96);
+    if (i % 2) {
+      c.rotate(-Math.PI / 2);
+      moonPath(c, 0, 0, 34);
+    } else starPath(c, 0, 0, 36, 5, .42);
+    c.fill();
     c.restore();
   }
   c.save();
   c.translate(X, Y);
-  c.rotate(Math.PI / 4);
   c.fillStyle = G;
-  c.fillRect(-20, -20, 40, 40);
+  starPath(c, 0, 0, 46, 8, .4);
+  c.fill();
   c.fillStyle = "#7c1424";
-  c.fillRect(-11, -11, 22, 22);
+  c.beginPath();
+  c.arc(0, 0, 9, 0, 7);
+  c.fill();
   c.restore();
   for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
     c.save();
@@ -196,7 +205,9 @@ const backTex = () => kart((c, W, H) => {
     c.strokeStyle = G;
     c.lineWidth = 4;
     c.stroke();
-    suitPath(c, "♦", 28, 28, 17, G);
+    c.fillStyle = G;
+    starPath(c, 29, 29, 18, 4, .34);
+    c.fill();
     c.restore();
   }
 });
@@ -329,7 +340,7 @@ function telDraw(c, W0, H0, on, bare) {
   c.fill();
   c.font = '700 21px "Sofia Sans"';
   c.textAlign = "left";
-  c.fillText("Masa", 44, 46);
+  c.fillText("Sahne", 44, 46);
   c.textAlign = "center";
   c.fillStyle = "#fffffff0";
   c.font = '700 31px "Sofia Sans"';
@@ -443,283 +454,20 @@ function telDraw(c, W0, H0, on, bare) {
 }
 export function buildMasa(ui) {
   const sc = new THREE.Scene();
-  sc.background = new THREE.Color("#0b0a12");
-  sc.fog = new THREE.Fog("#0b0a12", 3, 8);
+  sc.background = new THREE.Color("#07050d");
+  sc.fog = new THREE.Fog("#07050d", 2.6, 6.4);
   sc.environment = roomEnv([[0, 3, 0, 1.6, 1.6, "#ffd9a0", 9], [-4, 1.5, -1, 1.5, 3, "#6f86ff", 1.6], [4, 1.2, 1, 1.2, 2.4, "#ff9d5c", 1.8], [0, 1, 4, 3, 1, "#ffe6c0", .8]]);
-  sc.environmentIntensity = .42;
+  sc.environmentIntensity = .24;
   const cam = new THREE.PerspectiveCamera(40, 1, .02, 20);
   sc.add(cam);
   const TY = .76;
-  // masa
-  const felt = tex(2048, 2048, (c, W0) => {
-    const W = 1024;
-    c.scale(2, 2);
-    c.fillStyle = "#0d4838";
-    c.fillRect(0, 0, W, W);
-    for (let i = 0; i < 150000; i++) {
-      c.fillStyle = ["#10503e", "#0b4031", "#125441", "#0c4535"][i % 4];
-      const a = i & 4;
-      c.fillRect(Math.random() * W, Math.random() * W, a ? 1.5 : .5, a ? .5 : 1.5);
-    }
-    c.strokeStyle = "#c8a24a";
-    c.lineWidth = 5;
-    c.beginPath();
-    c.arc(W / 2, W / 2, W * .42, 0, 7);
-    c.stroke();
-    c.lineWidth = 2;
-    c.beginPath();
-    c.arc(W / 2, W / 2, W * .405, 0, 7);
-    c.stroke();
-    for (let i = 0; i < 4; i++) {
-      c.save();
-      c.translate(W / 2, W / 2);
-      c.rotate(i * Math.PI / 2 + Math.PI / 4);
-      suitPath(c, "♠♦♣♥"[i], 0, -W * .35, 26, "#c8a24a");
-      c.restore();
-    }
-  }, true, 1);
-  const ft = new THREE.Mesh(new THREE.CircleGeometry(.78, 72), phys("#fff", {
-    map: felt,
-    roughness: 1,
-    bumpMap: bump("felt", 5, 5),
-    bumpScale: .45,
-    sheen: .6,
-    sheenRoughness: .6,
-    sheenColor: new THREE.Color("#3f9c7c"),
-    envMapIntensity: .3
-  }));
-  ft.rotation.x = -Math.PI / 2;
-  ft.position.y = TY;
-  ft.receiveShadow = true;
-  sc.add(ft);
-  const lth = phys("#4a1f14", {
-    roughness: .42,
-    bumpMap: bump("leather", 26, 2),
-    bumpScale: 1.6,
-    clearcoat: .3,
-    clearcoatRoughness: .45
-  });
-  mesh(new THREE.TorusGeometry(.835, .055, 28, 128), lth, {
-    at: [0, TY - .004, 0],
-    rot: [Math.PI / 2, 0, 0],
-    to: sc
-  });
-  const wood = (a, b, x = 1, y = 1, o = {}) => {
-    const t = woodTex(a, b);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(x, y);
-    return phys("#fff", {
-      map: t,
-      roughness: .5,
-      bumpMap: bump("wood", x, y),
-      bumpScale: .6,
-      clearcoat: .35,
-      clearcoatRoughness: .35,
-      ...o
-    });
-  };
-  mesh(cyl(.84, .74, .13, 96), wood("#4a2413", "#2a120a", 6, 1), {
-    at: [0, TY - .1, 0],
-    to: sc
-  });
-  const brass = phys("#c39a4a", {
-    metalness: 1,
-    roughness: .28
-  });
-  mesh(new THREE.TorusGeometry(.777, .0045, 10, 128), brass, {
-    at: [0, TY + .012, 0],
-    rot: [Math.PI / 2, 0, 0],
-    to: sc
-  });
-  {
-    const n = 72,
-      s = new THREE.InstancedMesh(new THREE.SphereGeometry(.0065, 12, 8), brass, n),
-      M = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) {
-      const a = i / n * 6.2832;
-      M.makeTranslation(Math.cos(a) * .888, TY - .022, Math.sin(a) * .888);
-      s.setMatrixAt(i, M);
-    }
-    sc.add(s);
-  }
-  // duvar: lambri, çerçeveler
-  const wall = tex(2048, 1024, (c, W, H) => {
-    c.fillStyle = "#1f3230";
-    c.fillRect(0, 0, W, H);
-    for (let y = 0, j = 0; y < H; y += 64, j++) for (let x = j % 2 * 48; x < W + 48; x += 96) {
-      c.save();
-      c.translate(x, y);
-      c.strokeStyle = "#33504a";
-      c.lineWidth = 2.4;
-      c.fillStyle = "#2a4540";
-      for (const s of [-1, 1]) {
-        c.beginPath();
-        c.moveTo(0, 28);
-        c.bezierCurveTo(s * 34, 14, s * 30, -16, 0, -28);
-        c.stroke();
-        c.beginPath();
-        c.ellipse(s * 13, 2, 5, 13, s * .5, 0, 7);
-        c.fill();
-      }
-      c.fillStyle = "#6d6237";
-      c.beginPath();
-      c.arc(0, -30, 3.4, 0, 7);
-      c.fill();
-      c.restore();
-    }
-    for (let i = 0; i < 9000; i++) {
-      c.fillStyle = i % 2 ? "#0000001c" : "#ffffff08";
-      c.fillRect(Math.random() * W, Math.random() * H, 3, 3);
-    }
-  }, true, 1);
-  const wl = new THREE.Mesh(new THREE.PlaneGeometry(7, 3.2), toon("#fff", {
-    map: wall
-  }));
-  wl.position.set(0, 1.35, -2.3);
-  wl.receiveShadow = true;
-  sc.add(wl);
-  {
-    const wa = wood("#5a3018", "#341809", 3, 1),
-      wb = wood("#4a2512", "#2a1207", 1, 1);
-    mesh(rbox(7, 1.02, .05, .004), wa, {
-      at: [0, .38, -2.27],
-      to: sc
-    });
-    mesh(rbox(7, .05, .1, .012), wb, {
-      at: [0, .91, -2.25],
-      to: sc
-    });
-    mesh(rbox(7, .03, .07, .008), wb, {
-      at: [0, .80, -2.25],
-      to: sc
-    });
-    for (let i = -5; i <= 5; i++) {
-      const g = new THREE.Group();
-      g.position.set(i * .62, .42, -2.245);
-      sc.add(g);
-      for (const [w, h, x, y] of [[.5, .022, 0, .29], [.5, .022, 0, -.29], [.022, .6, .24, 0], [.022, .6, -.24, 0]]) mesh(rbox(w, h, .022, .006), wb, {
-        at: [x, y, 0],
-        to: g
-      });
-    }
-  }
-  // deri koltuk sırtı
-  {
-    const cm = phys("#3a1712", {
-      roughness: .4,
-      bumpMap: bump("leather", 3, 3),
-      bumpScale: 1.5,
-      clearcoat: .3,
-      clearcoatRoughness: .4
-    });
-    const s = new THREE.Shape();
-    s.moveTo(-.34, -.6);
-    s.lineTo(-.36, .18);
-    s.bezierCurveTo(-.36, .36, -.2, .40, 0, .42);
-    s.bezierCurveTo(.2, .40, .36, .36, .36, .18);
-    s.lineTo(.34, -.6);
-    const g = new THREE.ExtrudeGeometry(s, {
-      depth: .05,
-      bevelEnabled: true,
-      bevelSize: .035,
-      bevelThickness: .035,
-      bevelSegments: 8,
-      curveSegments: 30
-    });
-    mesh(g, cm, {
-      at: [0, .98, -1.38],
-      rot: [-.08, 0, 0],
-      to: sc
-    });
-    const T = [];
-    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) T.push([(x - 2) * .13 + (y % 2 ? .065 : 0), .28 - y * .13]);
-    for (const [x, y] of T) if (Math.abs(x) < .31) mesh(new THREE.SphereGeometry(.012, 12, 8), phys("#2a0f0b", {
-      roughness: .35
-    }), {
-      at: [x, .98 + y, -1.288 + -y * -.08 * -1],
-      sc: [1, 1, .5],
-      to: sc
-    });
-  }
-  // fişler
-  const chips = [];
-  {
-    const cols = ["#8f1d26", "#e6dcc4", "#1d3f7a", "#1b1b20"];
-    const ct = col => tex(256, 32, (c, W, H) => {
-      c.fillStyle = col;
-      c.fillRect(0, 0, W, H);
-      c.fillStyle = col == "#e6dcc4" ? "#8f1d26" : "#efe6d0";
-      for (let i = 0; i < 8; i++) c.fillRect(i * 32 + 8, 3, 14, H - 6);
-    });
-    const top = col => tex(128, 128, (c, W) => {
-      c.fillStyle = col;
-      c.fillRect(0, 0, W, W);
-      c.translate(64, 64);
-      c.fillStyle = col == "#e6dcc4" ? "#8f1d26" : "#efe6d0";
-      for (let i = 0; i < 8; i++) {
-        c.rotate(Math.PI / 4);
-        c.fillRect(-9, -64, 18, 17);
-      }
-      c.beginPath();
-      c.arc(0, 0, 38, 0, 7);
-      c.lineWidth = 3;
-      c.strokeStyle = c.fillStyle;
-      c.stroke();
-      suitPath(c, "♠", 0, 0, 20, c.fillStyle);
-    });
-    let k = 0;
-    for (const [x, z, n, ci] of [[-.36, -.30, 9, 0], [-.425, -.345, 6, 2], [-.30, -.36, 12, 3], [-.37, -.40, 5, 1], [.36, -.36, 7, 1], [.425, -.31, 10, 0]]) {
-      const M = [toon("#fff", {
-        map: ct(cols[ci]),
-        roughness: .5
-      }), toon("#fff", {
-        map: top(cols[ci]),
-        roughness: .5
-      }), toon("#fff", {
-        map: top(cols[ci]),
-        roughness: .5
-      })];
-      const s = new THREE.InstancedMesh(cyl(.0205, .0205, .0036, 28), M, n),
-        d = new THREE.Object3D();
-      for (let i = 0; i < n; i++, k++) {
-        d.position.set(x + Math.sin(k * 5.1) * .0014, TY + .0025 + i * .0038, z + Math.cos(k * 3.3) * .0014);
-        d.rotation.y = k * 1.7;
-        d.updateMatrix();
-        s.setMatrixAt(i, d.matrix);
-      }
-      s.castShadow = s.receiveShadow = true;
-      sc.add(s);
-      chips.push(s);
-    }
-  }
-  for (const [x, y, w, h, k] of [[-1.25, 1.72, .62, .42, "trick"], [1.2, 1.76, .5, .66, "mask"], [-2.05, 1.62, .42, .56, "tutsak"], [1.98, 1.66, .6, .4, "ilunia"]]) {
-    for (const [fw, fh, a, b] of [[w + .09, .045, 0, h / 2 + .022], [w + .09, .045, 0, -h / 2 - .022], [.045, h + .09, w / 2 + .022, 0], [.045, h + .09, -w / 2 - .022, 0]]) mesh(rbox(fw, fh, .05, .016), phys("#a9803a", {
-      metalness: .85,
-      roughness: .42,
-      bumpMap: bump("leather", 2, 2),
-      bumpScale: .8
-    }), {
-      at: [x + a, y + b, -2.26],
-      to: sc
-    });
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), toon("#fff", {
-      map: imgTex(k, 512, Math.round(512 * h / w))
-    }));
-    p.position.set(x, y, -2.262);
-    p.material.roughness = .35;
-    sc.add(p);
-  }
-  for (const x of [-1.25, 1.2]) {
-    const l = new THREE.SpotLight("#ffcf94", 3.2, 1.8, .62, .8, 1.2);
-    l.position.set(x, 2.55, -1.75);
-    l.target.position.set(x, 1.6, -2.3);
-    sc.add(l, l.target);
-  }
+  const stage = buildStage(sc, TY),
+    sparks = buildSparks(sc);
   // adam
   const BR = .20,
     HP = -.21;
   const man = buildMan({
-    look: "dealer"
+    look: "magician"
   });
   man.root.position.set(0, 1.17, -1.0);
   man.body.rotation.x = BR;
@@ -764,114 +512,14 @@ export function buildMasa(ui) {
     man.arms[k].hand.g.traverse(o => {
       if (o.isMesh) o.material.color.setRGB(.47, .40, .385);
     });
-    man.arms[k].lo.material.color.set("#8f6350");
-  }
-  {
-    const lo = man.arms.L.lo;
-    man.body.updateMatrixWorld(true);
-    const q = lo.getWorldQuaternion(new THREE.Quaternion()).invert(),
-      n = V(0, 1, 0).applyQuaternion(man.arms.L.hand.g.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(q);
-    n.y = 0;
-    const a = Math.atan2(n.x, n.z),
-      w = new THREE.Group();
-    w.position.y = -.131;
-    w.rotation.y = a;
-    w.scale.x = 1.08;
-    lo.add(w);
-    mesh(new THREE.SphereGeometry(.0292, 28, 20), lo.material, {
-      at: [0, -.030, 0],
-      to: w
-    });
-    mesh(lathe([[.0296, -.0095], [.0322, -.0088], [.0325, 0], [.0322, .0088], [.0296, .0095]], 48), phys("#2c1710", {
-      roughness: .55,
-      bumpMap: bump("leather", 6, 1),
-      bumpScale: 1,
-      side: THREE.DoubleSide
-    }), {
-      to: w
-    });
-    const gd = phys("#c9a052", {
-      metalness: 1,
-      roughness: .25,
-      envMapIntensity: 1.6
-    });
-    mesh(cyl(.0165, .0172, .007, 40), gd, {
-      at: [0, 0, .0335],
-      rot: [Math.PI / 2, 0, 0],
-      to: w
-    });
-    mesh(new THREE.CircleGeometry(.0143, 36), toon("#fff", {
-      map: tex(128, 128, (c, W) => {
-        c.fillStyle = "#efe6d2";
-        c.fillRect(0, 0, W, W);
-        c.translate(64, 64);
-        c.strokeStyle = "#1b1620";
-        for (let i = 0; i < 12; i++) {
-          c.lineWidth = i % 3 ? 3 : 7;
-          c.beginPath();
-          c.moveTo(0, -58);
-          c.lineTo(0, -46);
-          c.stroke();
-          c.rotate(Math.PI / 6);
-        }
-        c.lineCap = "round";
-        c.lineWidth = 7;
-        c.beginPath();
-        c.moveTo(-18, -26);
-        c.lineTo(0, 0);
-        c.lineTo(34, -24);
-        c.stroke();
-      }),
-      roughness: .4
-    }), {
-      at: [0, 0, .0372],
-      to: w
-    });
   }
   man.arms.R.hand.curl(.32, .05);
-  // lamba
+  // sahne spotu
   const lamp = new THREE.Group();
   lamp.position.set(0, 2.55, -.12);
   sc.add(lamp);
   const LY = -.86;
-  mesh(cyl(.006, .006, .8, 8), toon("#111"), {
-    at: [0, -.4, 0],
-    to: lamp
-  });
-  mesh(lathe([[.03, .13], [.05, .12], [.07, .08], [.24, -.02], [.27, -.05], [.262, -.055]], 56), phys("#0f4a34", {
-    side: THREE.DoubleSide,
-    roughness: .12,
-    clearcoat: 1,
-    clearcoatRoughness: .06,
-    emissive: "#06281b"
-  }), {
-    at: [0, LY, 0],
-    to: lamp
-  });
-  mesh(lathe([[.012, .2], [.03, .19], [.036, .15], [.032, .125]], 32), phys("#c39a4a", {
-    metalness: 1,
-    roughness: .25
-  }), {
-    at: [0, LY, 0],
-    to: lamp
-  });
-  mesh(new THREE.TorusGeometry(.268, .005, 10, 72), phys("#c39a4a", {
-    metalness: 1,
-    roughness: .25
-  }), {
-    at: [0, LY - .052, 0],
-    rot: [Math.PI / 2, 0, 0],
-    to: lamp
-  });
-  const inn = new THREE.Mesh(lathe([[.05, .1], [.235, -.02], [.262, -.05]], 48), flat("#ffd98a", {
-    side: THREE.BackSide
-  }));
-  inn.position.y = LY - .004;
-  lamp.add(inn);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.05, 20, 16), flat("#fff3cf"));
-  bulb.position.y = LY - .01;
-  lamp.add(bulb);
-  const spot = new THREE.SpotLight("#ffcb86", 11, 5, 1.02, .35, 1.3);
+  const spot = new THREE.SpotLight("#ffc68a", 7.5, 5, .92, .75, 1.3);
   spot.position.set(0, LY + .02, 0);
   spot.target.position.set(0, LY - 1.5, 0);
   spot.castShadow = true;
@@ -880,31 +528,29 @@ export function buildMasa(ui) {
   spot.shadow.normalBias = .008;
   spot.shadow.camera.near = .12;
   lamp.add(spot, spot.target);
-  const shade = lamp.children.filter(o => o.isMesh);
-  shade.forEach(o => o.userData.y = o.position.y);
   const cone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.5, 56, 1, true), new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     vertexShader: "varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: "varying float y;void main(){gl_FragColor=vec4(vec3(1.,.72,.36)*pow(y,3.)*.026,1.);}"
+    fragmentShader: "varying float y;void main(){gl_FragColor=vec4(vec3(1.,.72,.36)*pow(y,3.)*.018,1.);}"
   }));
   cone.position.y = LY - .72;
   lamp.add(cone);
-  shade.push(cone);
-  sc.add(new THREE.HemisphereLight("#7a72e0", "#4a2438", 1.5));
-  const fc = new THREE.SpotLight("#ffd9b4", 6.2, 3, .30, .9, 1);
-  fc.position.set(.62, 1.42, .75);
+  sc.add(new THREE.HemisphereLight("#6f6aa8", "#2a1626", .55));
+  const fc = new THREE.SpotLight("#ffc896", 4.6, 3, .30, .9, 1);
+  fc.position.set(-.72, 1.30, .28);
   fc.target = man.head;
   sc.add(fc);
-  for (const [x, c] of [[-1.9, "#3fd0c8"], [1.9, "#b04be0"]]) {
-    const w = new THREE.PointLight(c, 2.2, 3.2, 1.2);
-    w.position.set(x, .95, -1.75);
-    sc.add(w);
-  }
-  const rim = new THREE.DirectionalLight("#6f8dff", 3.2);
-  rim.position.set(-2, 2.2, -2.2);
+  // perdede, adamın ardında loş bir hale: siyah takım karanlıkta kaybolmaz
+  const back = new THREE.PointLight("#a8a0b4", 1.5, 2.2, 1.3);
+  back.position.set(0, 1.30, -1.95);
+  sc.add(back);
+  // arkadan gelen kenar ışığı yalnız adama düşer; masayı ve zemini boyamaz
+  const rim = new THREE.SpotLight("#c4c2d4", 2.4, 4, .26, .6, 1);
+  rim.position.set(-1.25, 2.15, -1.7);
+  rim.target = man.head;
   sc.add(rim);
   const fr = new THREE.PointLight("#ffb978", 1.0, 2.4, 1.4);
   fr.position.set(.15, 1.0, .1);
@@ -913,7 +559,6 @@ export function buildMasa(ui) {
   face.position.set(.35, 1.12, .35);
   face.target = man.head;
   sc.add(face);
-  // çay, şeker, deste, puan kâğıdı
   // telefon: iletişim ve ses
   const tel = new THREE.Group(),
     pw = .116,
@@ -1045,27 +690,6 @@ export function buildMasa(ui) {
     c.position.y = .004 + i * .0052;
     deck.add(c);
   }
-  const paper = mesh(rbox(.17, .003, .23, .001), toon("#fff", {
-    map: tex(340, 460, (c, W, H) => {
-      c.fillStyle = "#e9dcbb";
-      c.fillRect(0, 0, W, H);
-      c.fillStyle = "#17121c";
-      c.font = '58px "Caveat Brush"';
-      c.fillText("Sen", 40, 66);
-      c.fillText("Ben", 200, 66);
-      c.fillRect(168, 20, 4, 410);
-      c.fillRect(24, 84, 292, 4);
-      c.font = '46px "Caveat Brush"';
-      ["3", "10", "1"].forEach((x, i) => c.fillText(x, 215, 146 + i * 56));
-      c.fillText("0", 55, 146);
-    })
-  }), {
-    at: [.44, TY + .003, .3],
-    rot: [0, .3, 0],
-    to: sc
-  });
-  paper.material.map.center.set(.5, .5);
-  paper.material.color.setScalar(.6);
   // eldeki dört kart
   const hand = new THREE.Group();
   cam.add(hand);
@@ -1101,12 +725,12 @@ export function buildMasa(ui) {
     hover = null,
     busy = true,
     state = "table",
-    kick = 0,
-    sw = 0,
-    swv = 0,
     mx = 0,
     my = 0,
     cur = null;
+  // kutudan ara ara kaçan kıvılcımlar
+  const BOX = V(.36, TY + .07, -.40);
+  let leak = 0;
   const onTable = [];
   const base = {
     p: V(),
@@ -1115,10 +739,11 @@ export function buildMasa(ui) {
   let telX = -.5;
   function layout(w, h) {
     cam.aspect = w / h;
+    const was = port;
     port = w < h;
-    shade.forEach(o => {
-      if (o.userData.y != null) o.position.y = o.userData.y + (port ? .42 : 0);
-    });
+    if (was != port && !busy && state == "table") tell();
+    sparks.size(h * 1.1);
+    stage.portrait(port);
     cam.fov = port ? 58 : 40;
     cam.updateProjectionMatrix();
     if (spread) {
@@ -1169,7 +794,8 @@ export function buildMasa(ui) {
     return c;
   }
   const spots = [[0, -.2], [-.2, -.16], [.2, -.18], [-.1, -.1], [.1, -.12]];
-  async function slam(cd, o = {}) {
+  // kartı çarpmaz, masaya bırakır ve parlatır
+  async function reveal(cd) {
     busy = slamming = true;
     ui.hint("");
     const c = put(cd);
@@ -1191,16 +817,15 @@ export function buildMasa(ui) {
       man.setArm("R", p, [.04 - .92 * k, -.5 + .3 * k, 0]);
       man.head.rotation.x = HP - .06 * k;
     });
-    await wait(.12);
-    await anim(.13, k => {
+    sfx.magic();
+    await wait(.25);
+    await anim(.34, k => {
       p.lerpVectors(up, dn, k);
       man.setArm("R", p, [-.88 + 1.1 * k, -.2, 0]);
       man.body.rotation.x = BR + .10 * k;
       man.head.rotation.x = HP - .06 + .16 * k;
-    }, E.in);
-    sfx.slam();
-    kick = 1;
-    swv += 2.6;
+    });
+    sfx.flick();
     grp.remove(c);
     c.scale.setScalar(1.12);
     const y = TY + .006 + onTable.length * .004,
@@ -1209,6 +834,7 @@ export function buildMasa(ui) {
     c.position.set(sx, y, sz);
     sc.add(c);
     onTable.push(c);
+    sparks.burst(c.position, 60, .11, .42);
     await wait(.2);
     anim(.5, k => {
       p.lerpVectors(dn, h0, k);
@@ -1223,8 +849,8 @@ export function buildMasa(ui) {
         man.look(0, 0);
       });
       happy = 1;
-      ui.say("Vale. Bu da ben.");
-      await wait(1.1);
+      ui.say("Seçtiğin kart bu muydu?");
+      await wait(1.5);
     } else await wait(.45);
     slamming = false;
     await open(c);
@@ -1301,7 +927,7 @@ export function buildMasa(ui) {
       wait(4).then(() => spread && ui.hint(""));
       return;
     }
-    ui.hint(port ? "Elinden bir kart at ya da telefona dokun." : "Elinden bir kart at.\nİletişim ve ses için telefona dokun.");
+    ui.hint(port ? "Bir kart seç ya da telefona dokun." : "Bir kart seç.\nİletişim ve ses için telefona dokun.");
   }
   const V0 = V(),
     V1 = V(),
@@ -1353,9 +979,9 @@ export function buildMasa(ui) {
     });
   }
   const SAY = {
-    maca: "Floş royal. Hepsi benim.",
-    kupa: "Üç masa, üç iş.",
-    sinek: "Bunları masadan kazandım."
+    maca: "Tek karttan beş oyun.",
+    kupa: "Bir karttan üç iş çıktı.",
+    sinek: "Bunlarda hile yok."
   };
   async function drop(k) {
     const c = hs.find(c => c.k == k);
@@ -1396,7 +1022,7 @@ export function buildMasa(ui) {
   async function vale() {
     const v = onTable.find(c => c.cd == VALE);
     if (v) return open(v);
-    return slam(VALE);
+    return reveal(VALE);
   }
   let dz = 0;
   function slots(n) {
@@ -1493,6 +1119,8 @@ export function buildMasa(ui) {
       p.lerpVectors(fr, bk, k);
       man.setArm("R", p, rest.R[1]);
     });
+    sfx.magic();
+    spread.forEach(c => sparks.burst(c.to, 34, .12, .30));
     await Promise.all(spread.map(flip));
     busy = false;
     tell();
@@ -1590,7 +1218,7 @@ export function buildMasa(ui) {
       busy = true;
       base.in = 1;
       happy = 1;
-      ui.say("Otur. Eli sen aç.", 2.6);
+      ui.say("Hoş geldin. Bir kart seç.", 2.6);
       await anim(1.7, k => base.in = 1 - k, E.out);
       busy = false;
       tell();
@@ -1611,19 +1239,22 @@ export function buildMasa(ui) {
     },
     tick(dt) {
       T += dt;
-      shade.forEach(o => o.visible = top.k < .35);
+      cone.visible = top.k < .35;
+      stage.tick(T);
+      sparks.tick(dt);
       man.root.visible = !(port && top.k > .97 && !busy);
-      chips.forEach(o => o.visible = top.k < .5);
-      spot.intensity = 11 - 5.7 * top.k;
+      stage.props.forEach(o => o.visible = top.k < .5);
+      spot.intensity = 7.5 - 1.6 * top.k;
+      stage.light(1 - top.k);
+      if (!RM && !busy && state == "table" && T > leak) {
+        leak = T + .5 + Math.random() * .9;
+        sparks.burst(BOX, 2, .035, .10);
+      }
       hiRes(top.k > .985);
       post.uniforms.glow.value = .45 - .42 * top.k;
       tk.value = top.k > .5 ? Math.min(1, top.k * 2 - 1) : 0;
-      paper.visible = top.k < .5;
       deck.position.x = .52 + .35 * top.k;
-      kick *= Math.exp(-dt * 7);
-      swv += (-9 * sw - 1.0 * swv) * dt;
-      sw += swv * dt;
-      lamp.rotation.set(sw * .035, 0, sw * .06 + Math.sin(T * .7) * .012);
+      lamp.rotation.z = RM ? 0 : Math.sin(T * .7) * .012;
       man.root.position.y = 1.17 + Math.sin(T * 1.3) * .0025;
       if (!busy || state == "table") {
         const bl = T % 4.3 < .12;
@@ -1684,10 +1315,6 @@ export function buildMasa(ui) {
       if (dive.k) {
         cam.position.lerp(dive.p, dive.k);
         cam.quaternion.slerp(dive.q, dive.k);
-      }
-      if (kick > .01 && !RM) {
-        cam.position.x += Math.sin(T * 90) * .006 * kick;
-        cam.position.y += Math.cos(T * 77) * .008 * kick;
       }
     }
   };

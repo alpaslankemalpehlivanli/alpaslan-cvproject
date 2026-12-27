@@ -447,6 +447,10 @@ export const sfx = {
     noise(.5, 500, 1, .7);
     tone(90, 50, .4, .25, "sawtooth");
   },
+  magic() {
+    [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, f * 1.004, .7 - i * .05, .045, "sine", i * .07));
+    noise(.7, 6500, 2, .05, "highpass", .05);
+  },
   pick() {
     noise(.12, 1400, 1, .3);
   },

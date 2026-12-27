@@ -252,7 +252,7 @@ function hand(s, m) {
 }
 export const SKIN = "#cf987c";
 export function buildMan({
-  look = "dealer"
+  look = "magician"
 } = {}) {
   const SK = [],
     skinMat = o => {
@@ -260,11 +260,14 @@ export function buildMan({
       SK.push(m);
       return m;
     };
-  const seller = look == "seller";
+  const seller = look == "seller",
+    mag = look == "magician";
   const root = new THREE.Group(),
     body = new THREE.Group();
   root.add(body);
-  const H = buildHead(),
+  const H = buildHead({
+      hat: mag
+    }),
     head = H.head;
   body.add(head);
   // boyun
@@ -329,10 +332,9 @@ export function buildMan({
     v.x *= 1 + f * 2;
   });
   // yüzeye oturan parça (yaka, yelek, düğme şeridi)
-  const patch = (pl, o, m, th = .006) => {
+  const patch = (pl, o, m, th = .006, st = .018) => {
     const s = new THREE.Shape(pl.map(p => new THREE.Vector2(p[0], p[1])));
-    const st = .018,
-      P = [],
+    const P = [],
       I = [],
       mp = {},
       U = [];
@@ -341,7 +343,7 @@ export function buildMan({
     const p = g0.attributes.position,
       ix = g0.index;
     for (let i = 0; i < ix.count; i += 3) tri.push([0, 1, 2].map(k => [p.getX(ix.getX(i + k)), p.getY(ix.getX(i + k))]));
-    for (let n = 0; n < 14; n++) {
+    for (let n = 0; n < 20; n++) {
       const o2 = [];
       for (const t of tri) {
         const L = [0, 1, 2].map(k => hypot(t[k][0] - t[(k + 1) % 3][0], t[k][1] - t[(k + 1) % 3][1])),
@@ -373,7 +375,7 @@ export function buildMan({
     const id = (x, y) => {
       const k = x.toFixed(5) + "," + y.toFixed(5);
       if (k in mp) return mp[k];
-      const e = ss(0, .006, edge(x, y));
+      const e = ss(0, st < .018 ? st * 2.6 : .006, edge(x, y));
       P.push(x, y, fz(x, y, o - .004 + th * e + fold(x, y) * (y < -.12 ? .8 : .2)));
       U.push(x * 4 + .5, y * 4);
       return mp[k] = P.length / 3 - 1;
@@ -391,7 +393,60 @@ export function buildMan({
     });
   };
   const mir = a => a.map(([x, y]) => [-x, y]).reverse();
-  let sleeve, slHi, handM;
+  // katlanmış gömlek yakası
+  function buildCollar(m) {
+    m = m.clone();
+    m.side = THREE.DoubleSide;
+      const nu = 96,
+        nv = 18,
+        P = [],
+        I = [];
+      for (let a = 0; a <= nu; a++) for (let b = 0; b <= nv; b++) {
+        const u = a / nu * 2 - 1,
+          v = b / nv,
+          ph = u * (Math.PI - .42),
+          fr = ss(.55, 1, abs(u)),
+          bk = 1 - fr,
+          sg = u < 0 ? -1 : 1; /* ph=0 ense */
+        const R0 = .0815,
+          top = .050 - .030 * fr;
+        let r, y, x, z;
+        const dir = [Math.sin(ph), -Math.cos(ph)];
+        if (v < .35) {
+          const t = v / .35;
+          r = R0 + .004 * (1 - t);
+          y = mix(-.012, top, t);
+        } else {
+          const t = (v - .35) / .65,
+            L = mix(.052, .098, Math.pow(fr, 1.6));
+          r = R0 + .010 * Math.sin(Math.min(1, t * 3) * 1.57) + mix(.020, .036, fr) * t;
+          y = top + .006 * Math.sin(Math.min(1, t * 4) * 3.14) - L * t;
+        }
+        x = dir[0] * r * 1.02;
+        z = dir[1] * r * .98 + .004;
+        if (v >= .35) {
+          const t = (v - .35) / .65;
+          x += sg * .034 * Math.pow(fr, 3) * t;
+          z += .018 * Math.pow(fr, 2) * t;
+        }
+        y -= z * .20;
+        const fzz = abs(x) < rad(Math.min(y, .0)) ? fz(x, Math.min(y, -.002), .016) : -9;
+        if (v > .6 && z > 0) z = Math.max(z, fzz);
+        P.push(x, y, z);
+      }
+      for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) {
+        const p = a * (nv + 1) + b;
+        I.push(p, p + nv + 1, p + 1, p + 1, p + nv + 1, p + nv + 2);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+      g.setIndex(I);
+      g.computeVertexNormals();
+      mesh(g, m, {
+        to: body
+      });
+  }
+  let sleeve, slHi, handM, cuffM, linkM;
   if (seller) {
     const coat = mat("#4b3023", {
         roughness: .86,
@@ -467,6 +522,94 @@ export function buildMan({
       clearcoat: .25,
       clearcoatRoughness: .4
     });
+  } else if (mag) {
+    const coat = phys("#171622", {
+        roughness: .74,
+        bumpMap: bump("wool", 9, 8),
+        bumpScale: .5,
+        sheen: .5,
+        sheenRoughness: .5,
+        sheenColor: new THREE.Color("#4a55a0")
+      }),
+      satin = phys("#0c0b12", {
+        roughness: .42,
+        sheen: .6,
+        sheenColor: new THREE.Color("#7a86d8"),
+        sheenRoughness: .3
+      }),
+      shirt = mat("#b9b0a8", {
+        roughness: .85,
+        bumpMap: bump("wool", 5, 5),
+        bumpScale: .25
+      }),
+      vest = phys("#54101f", {
+        roughness: .5,
+        bumpMap: bump("knit", 1.6, 1.6),
+        bumpScale: .5,
+        sheen: 1,
+        sheenColor: new THREE.Color("#e2465c"),
+        sheenRoughness: .35
+      }),
+      gd = phys("#c9973f", {
+        metalness: 1,
+        roughness: .28
+      });
+    sleeve = coat;
+    slHi = coat;
+    cuffM = shirt;
+    linkM = gd;
+    mesh(tors, coat, {
+      to: body
+    });
+    patch([[-.105, .004], [.105, .004], [.118, -.10], [.02, -.34], [-.02, -.34], [-.118, -.10]], .005, shirt, .006);
+    for (const y of [-.105, -.17]) mesh(cyl(.0056, .0056, .004, 18), phys("#0c0b12", {
+      roughness: .2,
+      clearcoat: 1
+    }), {
+      at: [0, y, fz(0, y, .013)],
+      rot: [Math.PI / 2, 0, 0],
+      to: body
+    });
+    const v = [[.122, -.115], [.118, -.24], [.030, -.43], [-.004, -.46], [-.004, -.275]];
+    patch(v, .009, vest, .006, .009);
+    patch(mir(v), .011, vest, .006, .009);
+    for (const y of [-.31, -.36]) mesh(cyl(.0085, .0085, .006, 20), gd, {
+      at: [0, y, fz(0, y, .024)],
+      rot: [Math.PI / 2, 0, 0],
+      to: body
+    });
+    // sivri uçlu saten yaka
+    const lp = [[.080, .012], [.128, -.022], [.150, -.098], [.196, -.078], [.186, -.150], [.030, -.440], [.004, -.440], [.104, -.235], [.108, -.10]];
+    patch(lp, .019, satin, .008, .005);
+    patch(mir(lp), .019, satin, .008, .005);
+    // cep mendili
+    patch([[.150, -.232], [.194, -.226], [.190, -.200], [.178, -.182], [.168, -.200], [.156, -.190]], .012, shirt, .007, .006);
+    buildCollar(shirt);
+    // papyon
+    {
+      const b = new THREE.Group();
+      b.position.set(0, -.020, .122);
+      b.rotation.x = -.18;
+      body.add(b);
+      const bow = satin.clone();
+      bow.side = THREE.DoubleSide;
+      for (const s of [-1, 1]) mesh(deform(new THREE.BoxGeometry(.062, .046, .018, 22, 14, 6), q => {
+        const t = (q.x + .031) / .062;
+        q.y *= mix(.34, 1.06, Math.pow(t, .75)) * (1 - .10 * Math.pow(max(0, t - .85) / .15, 2));
+        q.z = q.z * mix(.7, 1, sin(t * 3.0)) + .004 * sin(t * 3.1) + .0016 * sin(q.y * 330) * (1 - t);
+        q.z *= 1 - Math.pow(abs(q.y) / .026, 4) * .35;
+        q.x = s * (q.x + .031 + .005);
+      }), bow, {
+        to: b
+      });
+      mesh(rbox(.017, .021, .022, .006), satin, {
+        at: [0, 0, .002],
+        to: b
+      });
+    }
+    handM = skinMat({
+      vertexColors: true
+    });
   } else {
     const vest = mat("#1d1c24", {
         roughness: .7,
@@ -530,56 +673,7 @@ export function buildMan({
       rot: [Math.PI / 2, 0, 0],
       to: body
     });
-    {
-      const nu = 96,
-        nv = 18,
-        P = [],
-        I = [];
-      for (let a = 0; a <= nu; a++) for (let b = 0; b <= nv; b++) {
-        const u = a / nu * 2 - 1,
-          v = b / nv,
-          ph = u * (Math.PI - .42),
-          fr = ss(.55, 1, abs(u)),
-          bk = 1 - fr,
-          sg = u < 0 ? -1 : 1; /* ph=0 ense */
-        const R0 = .0815,
-          top = .050 - .030 * fr;
-        let r, y, x, z;
-        const dir = [Math.sin(ph), -Math.cos(ph)];
-        if (v < .35) {
-          const t = v / .35;
-          r = R0 + .004 * (1 - t);
-          y = mix(-.012, top, t);
-        } else {
-          const t = (v - .35) / .65,
-            L = mix(.052, .098, Math.pow(fr, 1.6));
-          r = R0 + .010 * Math.sin(Math.min(1, t * 3) * 1.57) + mix(.020, .036, fr) * t;
-          y = top + .006 * Math.sin(Math.min(1, t * 4) * 3.14) - L * t;
-        }
-        x = dir[0] * r * 1.02;
-        z = dir[1] * r * .98 + .004;
-        if (v >= .35) {
-          const t = (v - .35) / .65;
-          x += sg * .034 * Math.pow(fr, 3) * t;
-          z += .018 * Math.pow(fr, 2) * t;
-        }
-        y -= z * .20;
-        const fzz = abs(x) < rad(Math.min(y, .0)) ? fz(x, Math.min(y, -.002), .016) : -9;
-        if (v > .6 && z > 0) z = Math.max(z, fzz);
-        P.push(x, y, z);
-      }
-      for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) {
-        const p = a * (nv + 1) + b;
-        I.push(p, p + nv + 1, p + 1, p + 1, p + nv + 1, p + nv + 2);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-      g.setIndex(I);
-      g.computeVertexNormals();
-      mesh(g, col, {
-        to: body
-      });
-    }
+    buildCollar(col);
     handM = skinMat({
       vertexColors: true
     });
@@ -599,11 +693,11 @@ export function buildMan({
   for (const s of [-1, 1]) {
     const a = {
         s,
-        sh: V(s * .205 * (seller ? 1 : .96), -.108, 0),
+        sh: V(s * .205 * (seller ? 1 : mag ? .99 : .96), -.108, 0),
         L1: .33,
         L2: .33
       },
-      k = seller ? 1 : .88;
+      k = seller ? 1 : mag ? .93 : .88;
     a.up = mesh(wr(new THREE.CylinderGeometry(.056 * k, .076 * k, .33, 40, 40), 1), sleeve, {
       to: body
     });
@@ -622,6 +716,21 @@ export function buildMan({
       });
       a.cuff = mesh(cyl(.0545, .0535, .05, 36), slHi, {
         to: body
+      });
+    } else if (mag) {
+      a.lo = mesh(wr(new THREE.CylinderGeometry(.0535, .0425, .29, 40, 40), .8), sleeve, {
+        to: body
+      });
+      a.cuff = mesh(cyl(.0445, .0435, .03, 40), slHi, {
+        to: body
+      });
+      mesh(cyl(.0385, .0375, .034, 40), cuffM, {
+        at: [0, -.026, 0],
+        to: a.cuff
+      });
+      mesh(new THREE.SphereGeometry(.0062, 16, 12), linkM, {
+        at: [s * .034, -.030, .018],
+        to: a.cuff
       });
     } else {
       a.lo = mesh(deform(new THREE.CylinderGeometry(.045, .0285, .32, 36, 16), v => {
