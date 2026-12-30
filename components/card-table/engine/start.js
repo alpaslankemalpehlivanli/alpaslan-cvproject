@@ -1,9 +1,11 @@
-import { renderer, resize, render, stepAnims, loadImgs, setSound, setLow, RM } from "./lib.js";
+import { renderer, resize, render, stepAnims, compile, slim, setSound, setLow, RM } from "./lib.js";
 import { buildMasa, telWall } from "./masa.js";
 import { PAGES, CSS, setSv } from "./pages.js";
 import { PAGES2, CSS2, LINKS, more } from "./pages2.js";
+import { need, needAll } from "./art.js";
 import { SUITS, CARDS } from "./data.js";
 import { IMAGES } from "./images.js";
+import { loadBaked } from "./hazir.js";
 
 Object.assign(PAGES, PAGES2);
 
@@ -204,17 +206,20 @@ function loop() {
   let prev = first;
   let t = 0;
   let slow = 0;
-  let low = false;
+  let steps = 0;
   const frame = (now) => {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     t += dt;
     // İlk saniyelerde kare hızı düşükse çözünürlüğü azalt
-    if (t < 9 && !document.hidden) {
-      slow = Math.max(0, slow + (now - prev > 30 ? 1 : -1));
-      if (slow > 70 && !low) {
-        low = true;
+    if (t < 9 + steps * 6 && !document.hidden) {
+      const gap = now - prev;
+      // arka plandaki sekme saniyede bir kare alır, o yavaşlık sayılmaz
+      if (gap < 300) slow = Math.max(0, slow + (gap > 30 ? 1 : -1));
+      if (slow > 60 && steps < 2) {
+        steps++;
+        slow = 0;
         setLow();
         layout();
       }
@@ -229,20 +234,32 @@ function loop() {
   frame(first);
 }
 
-export async function start() {
+export async function start(onFail) {
+  // Ekran kartı belleği tükenirse bir kez yeniden açmayı dene, olmazsa düz sayfaya geç
+  renderer.domElement.addEventListener("webglcontextlost", () => {
+    const last = +sessionStorage.getItem("kayip") || 0;
+    if (Date.now() - last < 60000) return onFail();
+    sessionStorage.setItem("kayip", Date.now());
+    location.reload();
+  });
   setSv(suitSvg);
   document.head.append(Object.assign(document.createElement("style"), { textContent: CSS + CSS2 }));
   $("#gl").append(renderer.domElement);
-  await Promise.all([loadImgs(IMAGES), ...FONTS.map((f) => document.fonts.load(f, "Aşğı♠"))]);
+  await Promise.all([loadBaked(), need(["hand", "trick", "ilunia"]), ...FONTS.map((f) => document.fonts.load(f, "Aşğı♠"))]);
 
   table = buildMasa(ui);
   layout();
+  table.tick(0);
+  slim(table.sc);
+  await compile(table.sc, table.cam);
+  render(table.sc, table.cam, 0);
   addEventListener("resize", layout);
   ui.cards(null);
   wireControls();
   if (process.env.NODE_ENV !== "production") {
     // Sekme arka plandayken sahneyi elle ilerletmek için: await X.skip(saniye)
     window.X = {
+      bake: async () => (await import("./yont.js")).bake(),
       table,
       r: () => render(table.sc, table.cam, 1),
       async skip(s) {
@@ -257,4 +274,6 @@ export async function start() {
   document.body.classList.add("ready");
   table.enter();
   loop();
+  // öbür kartların görselleri, açılış bittikten sonra
+  setTimeout(needAll, 2500);
 }

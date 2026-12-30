@@ -1,4 +1,4 @@
-import { THREE, V, phys, mat, flat, bump, mesh, rbox, cyl, deform, tex, woodTex, rng, RM } from "./lib.js";
+import { THREE, V, phys, mat, flat, bump, mesh, rbox, cyl, deform, tex, woodTex, rng, RM, LITE } from "./lib.js";
 import { ART } from "./art.js";
 
 const GOLD = "#e0b458";
@@ -48,18 +48,25 @@ const starShape = (r, n = 5, q = .44) => {
 };
 
 function clothTex() {
-  return tex(2048, 2048, c => {
+  const S = LITE ? 1024 : 1536;
+  return tex(S, S, c => {
     const W = 1024,
       r = rng(41),
       X = W / 2;
-    c.scale(2, 2);
-    c.fillStyle = "#080b32";
-    c.fillRect(0, 0, W, W);
-    for (let i = 0; i < 130000; i++) {
-      c.fillStyle = ["#0b0f3a", "#070a28", "#0d1240", "#080b2d"][i % 4];
+    // dokuma: küçük bir parça çizilip bütün örtüye döşenir
+    const w = document.createElement("canvas"),
+      q = w.getContext("2d");
+    w.width = w.height = 384;
+    q.fillStyle = "#080b32";
+    q.fillRect(0, 0, 384, 384);
+    for (let i = 0; i < 9000; i++) {
+      q.fillStyle = ["#0b0f3a", "#070a28", "#0d1240", "#080b2d"][i % 4];
       const a = i & 4;
-      c.fillRect(r() * W, r() * W, a ? 1.5 : .5, a ? .5 : 1.5);
+      q.fillRect(r() * 384, r() * 384, a ? 2.4 : .8, a ? .8 : 2.4);
     }
+    c.fillStyle = c.createPattern(w, "repeat");
+    c.fillRect(0, 0, S, S);
+    c.scale(S / W, S / W);
     // ince serpme yıldızlar
     for (let i = 0; i < 90; i++) {
       const a = r() * 7,
@@ -299,9 +306,10 @@ export function buildStage(sc, TY) {
       at: [a, b, 0],
       to: g
     });
-    const pic = tex(690, 930, (c, W, H) => {
+    const pic = tex(518, 698, (c, W, H) => {
         c.imageSmoothingQuality = "high";
-        ART[k](c, 0, 0, W, H);
+        c.scale(W / 690, H / 930);
+        ART[k](c, 0, 0, 690, 930);
       }),
       p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat("#fff", {
         map: pic,
@@ -467,9 +475,12 @@ export function buildStage(sc, TY) {
     }),
     fires = [];
   for (const [x, z, list] of [[-.50, -.46, [[0, 0, .135], [.052, .026, .085], [-.044, .034, .058]]], [.565, -.45, [[0, 0, .105], [-.046, .034, .062]]]]) {
-    const g = new THREE.Group();
-    g.position.set(x, TY, z);
-    sc.add(g);
+    // ışık ayrı durur: mumlarla birlikte gizlenirse ışık sayısı değişir ve bütün malzemeler yeniden derlenir
+    const stand = new THREE.Group(),
+      g = new THREE.Group();
+    stand.position.set(x, TY, z);
+    stand.add(g);
+    sc.add(stand);
     props.push(g);
     mesh(cyl(.088, .080, .007, 48), gold, {
       at: [0, .0045, .012],
@@ -497,9 +508,9 @@ export function buildStage(sc, TY) {
     }
     const l = new THREE.PointLight("#ff9a45", 1, 2.6, 1.5);
     l.position.set(0, .22, .03);
-    g.add(l);
+    stand.add(l);
     lights.push(l);
-    stands.push(g);
+    stands.push(stand);
   }
 
   // ---- perdenin önünde ağır ağır süzülen sis
