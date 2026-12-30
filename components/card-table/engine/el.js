@@ -1,4 +1,4 @@
-import { IM, tex } from "./lib.js";
+import { IM, tex, LITE } from "./lib.js";
 import { SUITS } from "./data.js";
 // Eldeki dört kart: her işaret, o bölümün içeriğine açılan bir pencere
 const P = {
@@ -25,12 +25,13 @@ const poly = (c, p) => {
   p.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b));
   c.closePath();
 };
-export const handTex = (k, suit) => tex(1071, 1500, c0 => {
+const HS = LITE ? .75 : 1;
+export const handTex = (k, suit) => tex(714 * HS, 1000 * HS, c0 => {
   const c = c0,
     W = 714,
     H = 1000;
   c.imageSmoothingQuality = "high";
-  c.scale(1.5, 1.5);
+  c.scale(HS, HS);
   const S = SUITS[k],
     [a, b, l] = P[k],
     X = W / 2,

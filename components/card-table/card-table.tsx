@@ -86,7 +86,7 @@ export function CardTable() {
     if (started) return;
     started = true;
     import("./engine/start.js")
-      .then((m) => m.start())
+      .then((m) => m.start(() => setFailed(true)))
       .catch((e) => {
         console.error(e);
         setFailed(true);

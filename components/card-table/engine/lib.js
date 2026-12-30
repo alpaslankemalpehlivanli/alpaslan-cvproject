@@ -2,9 +2,12 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 export { THREE };
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// zayıf cihaz: telefonlar ve az bellekli bilgisayarlar daha küçük dokularla açılır
+export const LITE = (navigator.deviceMemory || 8) <= 4 || matchMedia("(pointer:coarse)").matches;
 export const RM = matchMedia("(prefers-reduced-motion:reduce)").matches;
 export const renderer = new THREE.WebGLRenderer({
   antialias: false,
+  depth: false,
   powerPreference: "high-performance"
 });
 renderer.shadowMap.enabled = true;
@@ -59,6 +62,10 @@ export function deform(g, f) {
   g.computeVertexNormals();
   return g;
 }
+// ekran kartına giden tuvalin bellekteki kopyası bırakılır; yeniden boyanacak olanlar t.onUpdate = null yapar
+const free = t => {
+  t.image.width = t.image.height = 0;
+};
 export function tex(w, h, draw, srgb = true, ro) {
   const c = document.createElement("canvas");
   c.width = w;
@@ -67,6 +74,7 @@ export function tex(w, h, draw, srgb = true, ro) {
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  t.onUpdate = free;
   if (ro) t.userData.rough = 1;
   return t;
 }
@@ -78,6 +86,7 @@ export const rng = (s = 7) => () => (s = s * 16807 % 2147483647) / 2147483647;
 // kabartma dokuları
 const rep = (t, x, y) => {
   t = t.clone();
+  t.onUpdate = null; // aynı tuvali birkaç doku paylaşır
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(x, y);
   t.needsUpdate = true;
@@ -85,12 +94,18 @@ const rep = (t, x, y) => {
 };
 const B = {};
 function noiseC(c, W, H, sz, a, b) {
-  const r = rng(sz * 97 + 3);
+  const r = rng(sz * 97 + 3),
+    d = c.getImageData(0, 0, W, H),
+    p = new Uint32Array(d.data.buffer);
   for (let i = 0; i < W * H / (sz * sz) * 1.6; i++) {
-    const v = a + r() * (b - a) | 0;
-    c.fillStyle = `rgb(${v},${v},${v})`;
-    c.fillRect(r() * W, r() * H, sz * (.6 + r()), sz * (.6 + r()));
+    const v = a + r() * (b - a) | 0,
+      x = r() * W | 0,
+      y = r() * H | 0,
+      X = Math.min(W, x + Math.round(sz * (.6 + r()))),
+      Y = Math.min(H, y + Math.round(sz * (.6 + r())));
+    for (let j = y; j < Y; j++) p.fill(0xff000000 | v * 0x10101, j * W + x, j * W + X);
   }
+  c.putImageData(d, 0, 0);
 }
 export function bump(kind, x = 1, y = 1) {
   B[kind] ??= tex(512, 512, (c, W, H) => {
@@ -187,14 +202,13 @@ export function woodTex(a, b, planks = 1, w = 1024, h = 512) {
   }, true, 1);
 }
 export const IM = {};
-export async function loadImgs(src) {
-  await Promise.all(Object.entries(src).map(([k, u]) => new Promise(r => {
-    const i = new Image();
-    i.onload = i.onerror = r;
-    i.src = u;
-    IM[k] = i;
-  })));
-}
+const got = {};
+export const loadImgs = src => Promise.all(Object.entries(src).map(([k, u]) => got[k] ??= new Promise(r => {
+  const i = new Image();
+  i.onload = i.onerror = r;
+  i.src = u;
+  IM[k] = i;
+})));
 export function cover(c, im, x, y, w, h, fx = .5, fy = .5, z = 1) {
   const k = Math.max(w / im.width, h / im.height) * z,
     sw = w / k,
@@ -256,8 +270,14 @@ const RT = (o = {}) => new THREE.WebGLRenderTarget(4, 4, {
   type: THREE.HalfFloatType,
   ...o
 });
+// 11+11+10 bit renk, 16+16+16+16'nın yarısı kadar yer tutar
 const rt = RT({
-    samples: 4
+    samples: 4,
+    resolveDepthBuffer: false,
+    ...(renderer.extensions.has("EXT_color_buffer_float") && {
+      format: THREE.RGBFormat,
+      type: THREE.UnsignedInt101111Type
+    })
   }),
   b1 = RT({
     depthBuffer: false
@@ -343,7 +363,7 @@ const qs = new THREE.Scene(),
   qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post);
 qs.add(qm);
-let cap = 2,
+let cap = LITE ? 1.5 : 2,
   hi = false;
 export const hiRes = v => {
   if (v != hi) {
@@ -351,12 +371,17 @@ export const hiRes = v => {
     resize();
   }
 };
-export const setLow = () => cap = 1;
+export const setLow = () => cap = cap > 1 ? 1 : .8;
 export function resize() {
   if (!innerWidth) return;
   const w = innerWidth,
     h = innerHeight,
-    p = Math.min(Math.max(devicePixelRatio || 1, hi && cap > 1 ? 1.6 : 1), cap, Math.sqrt(2.9e6 / (w * h)));
+    p = Math.min(Math.max(devicePixelRatio || 1, hi && cap > 1 ? 1.6 : 1), cap, Math.sqrt((LITE ? 1.5e6 : hi ? 2.9e6 : 2.1e6) / (w * h))),
+    n = p > 1.45 ? 2 : 4;
+  if (n != rt.samples) {
+    rt.samples = n;
+    rt.dispose();
+  }
   renderer.setPixelRatio(p);
   renderer.setSize(w, h);
   rt.setSize(w * p, h * p);
@@ -366,6 +391,26 @@ export function resize() {
   post.uniforms.px.value.set(1 / (w * p), 1 / (h * p));
   post.uniforms.rad.value = Math.max(1, p * Math.min(1.25, h / 820));
 }
+/** Bütün malzemeleri sayfayı kilitlemeden derler. */
+export async function compile(scene, cam) {
+  renderer.setRenderTarget(rt);
+  const all = renderer.compileAsync(scene, cam);
+  renderer.setRenderTarget(null);
+  await all;
+}
+/** Ekran kartına giden büyük geometrinin bellekteki kopyasını bırakır; tıklama hesabına girenler hariç tutulmalı. */
+export function slim(root) {
+  const drop = function () {
+    this.array = null;
+  };
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.geometry.attributes.position.count < 1500) return;
+    o.geometry.computeBoundingSphere();
+    for (const a of [o.geometry.index, ...Object.values(o.geometry.attributes)]) a?.onUpload(drop);
+  });
+}
+let odd = 0;
+renderer.shadowMap.autoUpdate = false;
 const pass = (m, to) => {
   qm.material = m;
   renderer.setRenderTarget(to);
@@ -374,6 +419,7 @@ const pass = (m, to) => {
 export function render(scene, cam, t) {
   renderer.info.reset();
   post.uniforms.s.value = (t * 12 | 0) % 97;
+  renderer.shadowMap.needsUpdate = !(odd++ & 1);
   renderer.setRenderTarget(rt);
   renderer.render(scene, cam);
   const U = blur.uniforms;

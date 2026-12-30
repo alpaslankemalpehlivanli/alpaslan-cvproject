@@ -1,8 +1,8 @@
-import { THREE, V, toon, phys, roomEnv, sharp, sharpen, flat, mesh, rbox, tex, anim, wait, E, sfx, RM, post, hiRes } from "./lib.js";
+import { THREE, V, toon, phys, roomEnv, sharp, sharpen, flat, mesh, rbox, tex, anim, wait, E, sfx, RM, post, hiRes, LITE } from "./lib.js";
 import { buildMan } from "./man.js";
 import { buildStage, buildSparks, starPath, moonPath } from "./sahne.js";
 import { handTex } from "./el.js";
-import { ART } from "./art.js";
+import { ART, need } from "./art.js";
 import { SUITS, CARDS, VALE } from "./data.js";
 const CW = .17,
   CH = .238;
@@ -48,7 +48,8 @@ export function suitPath(c, g, x, y, s, f) {
   c.fill();
 }
 const PAP = "#f8f0dc",
-  KS = 1.5;
+  // kart dokusu ekranda kaplayacağı yer kadar ayrıntılı
+  KS = LITE ? 1 : Math.min(1.5, Math.max(1, Math.min(innerWidth, innerHeight) * devicePixelRatio / 900));
 const kart = f => {
   const t = tex(714 * KS, 1000 * KS, c => {
     c.imageSmoothingQuality = "high";
@@ -523,7 +524,7 @@ export function buildMasa(ui) {
   spot.position.set(0, LY + .02, 0);
   spot.target.position.set(0, LY - 1.5, 0);
   spot.castShadow = true;
-  spot.shadow.mapSize.set(2048, 2048);
+  spot.shadow.mapSize.set(1024, 1024);
   spot.shadow.bias = -.0008;
   spot.shadow.normalBias = .008;
   spot.shadow.camera.near = .12;
@@ -631,8 +632,8 @@ export function buildMasa(ui) {
     tel.add(h);
     tel.hz = h;
   }
-  const TW = 660,
-    TH = 1380;
+  const TW = 440,
+    TH = 920;
   let sesOn = true;
   const telT = tex(TW, TH, c => telDraw(c, TW, TH, true));
   const rr = (w, h, r) => {
@@ -646,6 +647,7 @@ export function buildMasa(ui) {
     map: telT
   }));
   telT.anisotropy = 16;
+  telT.onUpdate = null;
   telS.position.z = .0034;
   tel.add(telS);
   {
@@ -793,6 +795,11 @@ export function buildMasa(ui) {
     }[cd.id] || .66);
     return c;
   }
+  const scrap = c => {
+    c.f.material.map.dispose();
+    c.f.material.dispose();
+    c.children[1].material.dispose();
+  };
   const spots = [[0, -.2], [-.2, -.16], [.2, -.18], [-.1, -.1], [.1, -.12]];
   // kartı çarpmaz, masaya bırakır ve parlatır
   async function reveal(cd) {
@@ -916,7 +923,7 @@ export function buildMasa(ui) {
     sfx.slam();
     onTable.splice(a, 1);
     sc.remove(c);
-    c.f.material.map.dispose();
+    scrap(c);
   }
   let told = false;
   function tell() {
@@ -1005,7 +1012,7 @@ export function buildMasa(ui) {
     if (spread) await gather(k);
     if (state != "table") return;
     busy = true;
-    const up = await drop(k);
+    const [up] = await Promise.all([drop(k), need(k == "karo" ? [VALE.id] : CARDS.filter(c => c.s == k).map(c => c.id))]);
     if (k == "karo") {
       await vale();
       up();
@@ -1151,7 +1158,7 @@ export function buildMasa(ui) {
     });
     s.forEach(c => {
       sc.remove(c);
-      c.f.material.map.dispose();
+      scrap(c);
     });
     onTable.forEach(c => c.visible = true);
     state = "table";

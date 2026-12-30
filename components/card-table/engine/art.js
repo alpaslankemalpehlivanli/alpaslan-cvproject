@@ -1,4 +1,5 @@
-import { IM, cover, tex } from "./lib.js";
+import { IM, cover, tex, loadImgs } from "./lib.js";
+import { IMAGES } from "./images.js";
 const two = (c, L, x, y, w, f, max, lh = 1) => {
   const z = Math.min(...L.map(t => fit(c, t, f, w, max)));
   c.font = f(z);
@@ -37,6 +38,24 @@ const fit = (c, t, f, w, max) => {
   } while (c.measureText(t).width > w && s > 10);
   return s;
 };
+// kart çizimlerinin kullandığı görseller; yalnız gerektiğinde yüklenir
+const USES = {
+  hand: ["mag", "ilkey", "toa", "demo2", "tkey", "l-cwg", "l-t1", "va"],
+  mag: ["mago", "magb", "maglogo2"],
+  tutsak: ["tkey2"],
+  demo: ["demo", "demo3"],
+  ilunia: ["ilkey"],
+  trick: ["toa"],
+  cwg: ["l-cwg"],
+  // sayfasında altı oyunun kartları da görünür
+  tiger: ["l-t1", "mago", "magb", "maglogo2", "tkey2", "ilkey", "toa"],
+  ggj: ["toa"],
+  loreal: ["arc"],
+  ayaz: ["ayz3"],
+  vale: ["va", "vb"]
+};
+export const need = ids => loadImgs(Object.fromEntries(ids.flatMap(id => USES[id] || []).map(k => [k, IMAGES[k]])));
+export const needAll = () => need(Object.keys(USES));
 export const ART = {
   trick(c, x, y, w, h) {
     clip(c, x, y, w, h, () => {

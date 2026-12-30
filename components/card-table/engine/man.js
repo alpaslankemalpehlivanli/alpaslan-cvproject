@@ -1,4 +1,5 @@
 import { THREE, V, sharp, mat, phys, flat, mesh, rbox, cyl, lathe, deform, tex, bump, rng } from "./lib.js";
+import { BAKED } from "./hazir.js";
 import { buildHead, skinMat as skin0 } from "./kafa.js";
 // Alpaslan'ın yüzü: oranlar vesikalık fotoğraftan ölçüldü (yarım baş boyu = 1 birim).
 const {
@@ -80,134 +81,8 @@ function furMesh(pts, color, w) {
   m.raycast = () => {};
   return m;
 }
-// eller: alan fonksiyonundan yüzey, 5 parmağa kemik
-let handG;
-const FG = [[-.031, .088, .034, .0092], [-.0105, .092, .040, .0098], [.0105, .090, .038, .0096], [.030, .082, .030, .0084]];
-function handSDF(x, y, z) {
-  let d = ell(x, y, z, 0, .001, .046, .041, .0165, .052);
-  d = smin(d, ell(x, y, z, -.026, -.004, .03, .018, .016, .03), .018);
-  d = smin(d, cap(x, y, z, 0, 0, -.010, 0, 0, .02, .0262, .0265), .02);
-  for (const [fx, fz, l, r] of FG) {
-    d = smin(d, cap(x, y, z, fx * .86, .002, fz - .03, fx, .001, fz + l, r * 1.12, r), .011);
-    d = smin(d, cap(x, y, z, fx, .001, fz + l, fx * 1.04, -.001, fz + l * 1.95, r, r * .84), .004);
-    d = smin(d, ell(x, y, z, fx, .0035, fz, .0085, .0085, .009), .008);
-  }
-  d = smin(d, cap(x, y, z, -.026, -.004, .018, -.054, -.008, .052, .0145, .0112), .016);
-  d = smin(d, cap(x, y, z, -.054, -.008, .052, -.066, -.009, .084, .0112, .0092), .004);
-  return d;
-}
-function handGeo() {
-  if (handG) return handG;
-  const h = .0034,
-    x0 = -.084,
-    y0 = -.034,
-    z0 = -.042,
-    nx = 42,
-    ny = 20,
-    nz1 = 66,
-    F = new Float32Array(nx * ny * nz1),
-    id = (i, j, k) => i + nx * (j + ny * k);
-  for (let k = 0; k < nz1; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) F[id(i, j, k)] = handSDF(x0 + i * h, y0 + j * h, z0 + k * h);
-  const P = [],
-    I = [],
-    mp = new Int32Array(nx * ny * nz1).fill(-1);
-  for (let k = 0; k < nz1 - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    let sx = 0,
-      sy = 0,
-      sz = 0,
-      n = 0;
-    const v = (a, b, c) => F[id(i + a, j + b, k + c)];
-    for (const [a, b] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) {
-      const A = [a & 1, a >> 1 & 1, a >> 2],
-        Q = [b & 1, b >> 1 & 1, b >> 2],
-        f = v(...A),
-        g = v(...Q);
-      if (f < 0 != g < 0) {
-        const t = f / (f - g);
-        sx += A[0] + (Q[0] - A[0]) * t;
-        sy += A[1] + (Q[1] - A[1]) * t;
-        sz += A[2] + (Q[2] - A[2]) * t;
-        n++;
-      }
-    }
-    if (n) {
-      mp[id(i, j, k)] = P.length / 3;
-      P.push(x0 + (i + sx / n) * h, y0 + (j + sy / n) * h, z0 + (k + sz / n) * h);
-    }
-  }
-  const q = (a, b, c, d, f) => {
-    if (a < 0 || b < 0 || c < 0 || d < 0) return;
-    f ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c);
-  };
-  for (let k = 1; k < nz1 - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
-    const f = F[id(i, j, k)] < 0;
-    if (f != F[id(i + 1, j, k)] < 0) q(mp[id(i, j - 1, k - 1)], mp[id(i, j, k - 1)], mp[id(i, j, k)], mp[id(i, j - 1, k)], f);
-    if (f != F[id(i, j + 1, k)] < 0) q(mp[id(i - 1, j, k - 1)], mp[id(i - 1, j, k)], mp[id(i, j, k)], mp[id(i, j, k - 1)], f);
-    if (f != F[id(i, j, k + 1)] < 0) q(mp[id(i - 1, j - 1, k)], mp[id(i, j - 1, k)], mp[id(i, j, k)], mp[id(i - 1, j, k)], f);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-  g.setIndex(I);
-  g.computeVertexNormals();
-  const n = P.length / 3,
-    uv = [],
-    si = [],
-    sw = [],
-    col = [];
-  const sk = new THREE.Color("#cf987c"),
-    rd = new THREE.Color("#b5685a"),
-    nl = new THREE.Color("#e2b7a8"),
-    C = new THREE.Color();
-  for (let i = 0; i < n; i++) {
-    const x = P[i * 3],
-      y = P[i * 3 + 1],
-      z = P[i * 3 + 2];
-    uv.push(x * 9, z * 9 + y * 6);
-    let f = -1,
-      bd = 1;
-    FG.forEach(([fx], m) => {
-      const d = abs(x - fx);
-      if (d < bd) {
-        bd = d;
-        f = m;
-      }
-    });
-    let b0 = 0,
-      b1 = 0,
-      w = 0;
-    C.copy(sk);
-    const th = x < -.038 && z < .098 && (x + .026) * -1.0 > (z - .06) * .2;
-    if (th) {
-      const k = ss(-.036, -.05, x);
-      b1 = 9;
-      w = k;
-      C.lerp(rd, .3 * ss(.07, .09, z));
-      if (y > -.002 && z > .082) C.lerp(nl, .8);
-    } else {
-      const [fx, fz, l] = FG[f];
-      if (z > fz + l - .006) {
-        b0 = 1 + f * 2;
-        b1 = 2 + f * 2;
-        w = ss(fz + l - .006, fz + l + .006, z);
-      } else {
-        b0 = 0;
-        b1 = 1 + f * 2;
-        w = ss(fz - .012, fz + .006, z);
-      }
-      for (const kz of [fz, fz + l]) C.lerp(rd, .35 * exp(-((z - kz) ** 2) / 5e-5) * (y > 0 ? 1 : .4));
-      C.lerp(rd, .25 * ss(fz + l * 1.5, fz + l * 2.1, z));
-      if (y > .0025 && z > fz + l * 1.62 && abs(x - fx * 1.04) < .006) C.lerp(nl, .85);
-    }
-    si.push(b0, b1, 0, 0);
-    sw.push(1 - w, w, 0, 0);
-    col.push(C.r, C.g, C.b);
-  }
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4));
-  g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4));
-  return handG = g;
-}
+// parmak kökleri: x, z, boğum boyu, kalınlık
+export const FG = [[-.031, .088, .034, .0092], [-.0105, .092, .040, .0098], [.0105, .090, .038, .0096], [.030, .082, .030, .0084]];
 // parmaklar +z, avuç -y; sağ el için x ters çevrilir
 function hand(s, m) {
   const g = new THREE.Group(),
@@ -229,7 +104,7 @@ function hand(s, m) {
   t.position.set(-.03, -.004, .022);
   Q[0].add(t);
   Q.push(t);
-  const k = new THREE.SkinnedMesh(handGeo(), m);
+  const k = new THREE.SkinnedMesh(BAKED.hand, m);
   k.add(Q[0]);
   k.updateMatrixWorld(true);
   k.bind(new THREE.Skeleton(Q));
